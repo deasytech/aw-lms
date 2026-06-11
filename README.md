@@ -72,7 +72,7 @@ AW-Academy is a full-featured online learning platform that enables students to 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/your-username/aw-academy.git
+git clone https://github.com/deasytech/aw-lms.git
 cd aw-academy
 ```
 
@@ -170,4 +170,4 @@ For issues related to:
 
 ---
 
-Built with ❤️ by [Albert and Wand Consultancy](https://albertandwandconsultancy.com)
+Built with ❤️ by [Deasytech](https://deasytechsolutions.com.ng)
