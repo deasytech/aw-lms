@@ -1,0 +1,63 @@
+[10-Feb-2026 19:33:58 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.3.0". You are running 8.2.27. in /home4/albertan/public_html/staging/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home4/albertan/public_html/staging/vendor/composer/autoload_real.php(25): require()
+#1 /home4/albertan/public_html/staging/vendor/autoload.php(22): ComposerAutoloaderInite17a0a4e560400d10555d5679f1d1d32::getLoader()
+#2 /home4/albertan/public_html/staging/public/index.php(14): require('/home4/albertan...')
+#3 {main}
+  thrown in /home4/albertan/public_html/staging/vendor/composer/platform_check.php on line 22
+[10-Feb-2026 19:35:30 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.3.0". You are running 8.2.27. in /home4/albertan/public_html/staging/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home4/albertan/public_html/staging/vendor/composer/autoload_real.php(25): require()
+#1 /home4/albertan/public_html/staging/vendor/autoload.php(22): ComposerAutoloaderInite17a0a4e560400d10555d5679f1d1d32::getLoader()
+#2 /home4/albertan/public_html/staging/public/index.php(14): require('/home4/albertan...')
+#3 {main}
+  thrown in /home4/albertan/public_html/staging/vendor/composer/platform_check.php on line 22
+[10-Feb-2026 20:22:23 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.3.0". You are running 8.2.27. in /home4/albertan/public_html/staging/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home4/albertan/public_html/staging/vendor/composer/autoload_real.php(25): require()
+#1 /home4/albertan/public_html/staging/vendor/autoload.php(22): ComposerAutoloaderInite17a0a4e560400d10555d5679f1d1d32::getLoader()
+#2 /home4/albertan/public_html/staging/public/index.php(14): require('/home4/albertan...')
+#3 {main}
+  thrown in /home4/albertan/public_html/staging/vendor/composer/platform_check.php on line 22
+[10-Feb-2026 20:22:24 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.3.0". You are running 8.2.27. in /home4/albertan/public_html/staging/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home4/albertan/public_html/staging/vendor/composer/autoload_real.php(25): require()
+#1 /home4/albertan/public_html/staging/vendor/autoload.php(22): ComposerAutoloaderInite17a0a4e560400d10555d5679f1d1d32::getLoader()
+#2 /home4/albertan/public_html/staging/public/index.php(14): require('/home4/albertan...')
+#3 {main}
+  thrown in /home4/albertan/public_html/staging/vendor/composer/platform_check.php on line 22
+[10-Feb-2026 21:00:11 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.3.0". You are running 8.2.27. in /home4/albertan/public_html/staging/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home4/albertan/public_html/staging/vendor/composer/autoload_real.php(25): require()
+#1 /home4/albertan/public_html/staging/vendor/autoload.php(22): ComposerAutoloaderInite17a0a4e560400d10555d5679f1d1d32::getLoader()
+#2 /home4/albertan/public_html/staging/public/index.php(14): require('/home4/albertan...')
+#3 {main}
+  thrown in /home4/albertan/public_html/staging/vendor/composer/platform_check.php on line 22
+[11-Feb-2026 04:13:03 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.3.0". You are running 8.2.27. in /home4/albertan/public_html/staging/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home4/albertan/public_html/staging/vendor/composer/autoload_real.php(25): require()
+#1 /home4/albertan/public_html/staging/vendor/autoload.php(22): ComposerAutoloaderInite17a0a4e560400d10555d5679f1d1d32::getLoader()
+#2 /home4/albertan/public_html/staging/public/index.php(14): require('/home4/albertan...')
+#3 {main}
+  thrown in /home4/albertan/public_html/staging/vendor/composer/platform_check.php on line 22
+[11-Feb-2026 04:16:27 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.3.0". You are running 8.2.27. in /home4/albertan/public_html/staging/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home4/albertan/public_html/staging/vendor/composer/autoload_real.php(25): require()
+#1 /home4/albertan/public_html/staging/vendor/autoload.php(22): ComposerAutoloaderInite17a0a4e560400d10555d5679f1d1d32::getLoader()
+#2 /home4/albertan/public_html/staging/public/index.php(14): require('/home4/albertan...')
+#3 {main}
+  thrown in /home4/albertan/public_html/staging/vendor/composer/platform_check.php on line 22
+[11-Feb-2026 06:31:50 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.3.0". You are running 8.2.27. in /home4/albertan/public_html/staging/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home4/albertan/public_html/staging/vendor/composer/autoload_real.php(25): require()
+#1 /home4/albertan/public_html/staging/vendor/autoload.php(22): ComposerAutoloaderInite17a0a4e560400d10555d5679f1d1d32::getLoader()
+#2 /home4/albertan/public_html/staging/public/index.php(14): require('/home4/albertan...')
+#3 {main}
+  thrown in /home4/albertan/public_html/staging/vendor/composer/platform_check.php on line 22
+[11-Feb-2026 06:31:50 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.3.0". You are running 8.2.27. in /home4/albertan/public_html/staging/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home4/albertan/public_html/staging/vendor/composer/autoload_real.php(25): require()
+#1 /home4/albertan/public_html/staging/vendor/autoload.php(22): ComposerAutoloaderInite17a0a4e560400d10555d5679f1d1d32::getLoader()
+#2 /home4/albertan/public_html/staging/public/index.php(14): require('/home4/albertan...')
+#3 {main}
+  thrown in /home4/albertan/public_html/staging/vendor/composer/platform_check.php on line 22

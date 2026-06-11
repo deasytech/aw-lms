@@ -1,0 +1,47 @@
+# AW Academy Robots.txt
+# Updated for SEO optimization
+
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /login/
+Disallow: /register/
+Disallow: /password/
+Disallow: /api/
+Disallow: /storage/
+Disallow: /vendor/
+Disallow: /node_modules/
+Disallow: /bootstrap/
+Disallow: /config/
+Disallow: /database/
+Disallow: /resources/
+Disallow: /routes/
+Disallow: /tests/
+Disallow: /vendor/
+
+# Allow crawling of important content
+Allow: /assets/
+Allow: /public/
+Allow: /courses/
+Allow: /about/
+Allow: /contact/
+
+# Sitemap location
+Sitemap: {{ url('/sitemap.xml') }}
+
+# Crawl delay for polite crawling
+Crawl-delay: 1
+
+# Specific bot instructions
+User-agent: Googlebot
+Allow: /
+Crawl-delay: 1
+
+User-agent: Bingbot
+Allow: /
+Crawl-delay: 1
+
+User-agent: Slurp
+Allow: /
+Crawl-delay: 1

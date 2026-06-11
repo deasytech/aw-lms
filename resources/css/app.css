@@ -1,0 +1,379 @@
+@import "tailwindcss";
+@import "../../vendor/livewire/flux/dist/flux.css";
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
+@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans:
+        "Instrument Sans", ui-sans-serif, system-ui, sans-serif,
+        "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+        "Noto Color Emoji";
+
+    --color-zinc-50: #fafafa;
+    --color-zinc-100: #f5f5f5;
+    --color-zinc-200: #e5e5e5;
+    --color-zinc-300: #d4d4d4;
+    --color-zinc-400: #a3a3a3;
+    --color-zinc-500: #737373;
+    --color-zinc-600: #525252;
+    --color-zinc-700: #404040;
+    --color-zinc-800: #262626;
+    --color-zinc-900: #171717;
+    --color-zinc-950: #0a0a0a;
+
+    --color-accent: var(--color-neutral-800);
+    --color-accent-content: var(--color-neutral-800);
+    --color-accent-foreground: var(--color-white);
+}
+
+@layer theme {
+    .dark {
+        --color-accent: var(--color-white);
+        --color-accent-content: var(--color-white);
+        --color-accent-foreground: var(--color-neutral-800);
+    }
+}
+
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+}
+
+[data-flux-field]:not(ui-radio, ui-checkbox) {
+    @apply grid gap-2;
+}
+
+[data-flux-label] {
+    @apply !mb-0 !leading-tight;
+}
+
+input:focus[data-flux-control],
+textarea:focus[data-flux-control],
+select:focus[data-flux-control] {
+    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}
+
+/* \[:where(&)\]:size-4 {
+    @apply size-4;
+} */
+
+/* Course Filter Bar - High Specificity */
+.course-filter-bar {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-bottom: 1px solid #dee2e6;
+    padding: 1.5rem 0;
+}
+
+.course-filter-bar .filter-bar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+/* Search Box Styles */
+.course-filter-bar .search-box-wrapper {
+    flex: 1;
+    min-width: 300px;
+}
+
+.course-filter-bar .search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.course-filter-bar .search-icon {
+    position: absolute;
+    left: 1rem;
+    color: #6c757d;
+    font-size: 1rem;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.course-filter-bar .search-input {
+    width: 100%;
+    padding: 0.875rem 3rem 0.875rem 2.75rem;
+    font-size: 0.95rem;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    background: #fff;
+    transition: all 0.2s ease-in-out;
+    color: #495057;
+}
+
+.course-filter-bar .search-input:focus {
+    outline: none;
+    border-color: #4353ff;
+    box-shadow: 0 0 0 4px rgba(67, 83, 255, 0.1);
+}
+
+.course-filter-bar .search-input::placeholder {
+    color: #adb5bd;
+}
+
+.course-filter-bar .clear-search {
+    position: absolute;
+    right: 0.75rem;
+    background: #f8f9fa;
+    border: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #6c757d;
+    transition: all 0.2s ease;
+    z-index: 1;
+}
+
+.course-filter-bar .clear-search:hover {
+    background: #e9ecef;
+    color: #495057;
+}
+
+/* Filter Controls */
+.course-filter-bar .filter-controls-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.course-filter-bar .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.course-filter-bar .filter-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #495057;
+    white-space: nowrap;
+}
+
+/* Custom Select */
+.course-filter-bar .custom-select-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.course-filter-bar .custom-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    padding: 0.75rem 2.5rem 0.75rem 1rem;
+    font-size: 0.9rem;
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+    color: #495057;
+    min-width: 160px;
+    transition: all 0.2s ease-in-out;
+}
+
+.course-filter-bar .custom-select:focus {
+    outline: none;
+    border-color: #4353ff;
+    box-shadow: 0 0 0 4px rgba(67, 83, 255, 0.1);
+}
+
+.course-filter-bar .select-arrow {
+    position: absolute;
+    right: 1rem;
+    color: #6c757d;
+    font-size: 0.75rem;
+    pointer-events: none;
+}
+
+/* Reset Button */
+.course-filter-bar .btn-reset {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #6c757d;
+    background: #fff;
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    white-space: nowrap;
+}
+
+.course-filter-bar .btn-reset:hover {
+    color: #4353ff;
+    border-color: #4353ff;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(67, 83, 255, 0.15);
+}
+
+/* Active Filters */
+.course-filter-bar .active-filters {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #dee2e6;
+    flex-wrap: wrap;
+}
+
+.course-filter-bar .active-filters-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #6c757d;
+}
+
+.course-filter-bar .filter-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.375rem 0.875rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #4353ff;
+    background: rgba(67, 83, 255, 0.1);
+    border-radius: 20px;
+    border: 1px solid rgba(67, 83, 255, 0.2);
+}
+
+/* Custom Pagination Styles */
+.pagination-wrapper .pagination {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    gap: 0.5rem;
+}
+
+.pagination-wrapper .page-item {
+    display: flex;
+}
+
+.pagination-wrapper .page-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #4f536c;
+    background-color: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.2s ease-in-out;
+    cursor: pointer;
+}
+
+.pagination-wrapper .page-link:hover {
+    color: #fff;
+    background-color: #4353ff;
+    border-color: #4353ff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(67, 83, 255, 0.3);
+}
+
+.pagination-wrapper .page-item.active .page-link {
+    color: #fff;
+    background-color: #4353ff;
+    border-color: #4353ff;
+    box-shadow: 0 4px 12px rgba(67, 83, 255, 0.3);
+}
+
+.pagination-wrapper .page-item.disabled .page-link {
+    color: #9ca3af;
+    background-color: #f3f4f6;
+    border-color: #e5e5e5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.pagination-wrapper .page-item:first-child .page-link,
+.pagination-wrapper .page-item:last-child .page-link {
+    padding-left: 1rem;
+    padding-right: 1rem;
+    font-weight: 600;
+}
+
+/* Responsive adjustments for Pagination */
+@media (max-width: 576px) {
+    .pagination-wrapper .page-link {
+        min-width: 36px;
+        height: 36px;
+        padding: 0.375rem 0.5rem;
+        font-size: 0.8rem;
+    }
+
+    .pagination-wrapper .pagination {
+        gap: 0.25rem;
+    }
+}
+
+/* Responsive adjustments for Filter Bar */
+@media (max-width: 991px) {
+    .course-filter-bar .filter-bar-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+
+    .course-filter-bar .search-box-wrapper {
+        min-width: 100%;
+    }
+
+    .course-filter-bar .filter-controls-wrapper {
+        justify-content: space-between;
+    }
+}
+
+@media (max-width: 576px) {
+    .course-filter-bar {
+        padding: 1rem 0;
+    }
+
+    .course-filter-bar .filter-controls-wrapper {
+        flex-direction: column;
+        width: 100%;
+        gap: 0.75rem;
+    }
+
+    .course-filter-bar .filter-group {
+        width: 100%;
+    }
+
+    .course-filter-bar .custom-select {
+        width: 100%;
+    }
+
+    .course-filter-bar .btn-reset {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .course-filter-bar .active-filters {
+        gap: 0.5rem;
+    }
+}
