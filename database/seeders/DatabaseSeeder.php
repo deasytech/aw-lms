@@ -19,7 +19,6 @@ class DatabaseSeeder extends Seeder
             CourseSeeder::class,
             CourseModuleSeeder::class,
             LessonSeeder::class,
-            MaterialSeeder::class,
             QuizSeeder::class,
             QuizQuestionSeeder::class,
             EnrollmentSeeder::class,

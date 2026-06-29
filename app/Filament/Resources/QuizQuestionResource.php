@@ -3,7 +3,6 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\QuizQuestionResource\Pages;
-use App\Filament\Resources\QuizQuestionResource\RelationManagers;
 use App\Models\QuizQuestion;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -11,8 +10,6 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Actions\ActionGroup;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class QuizQuestionResource extends Resource
 {
@@ -23,6 +20,8 @@ class QuizQuestionResource extends Resource
     protected static ?string $navigationGroup = 'Course Management';
 
     protected static ?int $navigationSort = 8;
+
+    protected static bool $shouldRegisterNavigation = false;
 
     protected static ?string $recordTitleAttribute = 'question';
 
@@ -113,7 +112,7 @@ class QuizQuestionResource extends Resource
                     ->label('Quiz')
                     ->searchable()
                     ->sortable()
-                    ->description(fn($record) => $record->quiz->lesson->title),
+                    ->description(fn($record) => $record->quiz->module?->title),
                 Tables\Columns\TextColumn::make('correct_option')
                     ->searchable()
                     ->badge()

@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Quiz;
+use App\Models\CourseModule;
 use App\Models\Enrollment;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -37,14 +38,11 @@ class MyQuizzes extends Component
 
         $enrolledCourseIds = $user->enrollments()->pluck('course_id');
 
-        // Get lesson IDs that belong to enrolled courses through modules
-        $lessonIds = \App\Models\Lesson::whereHas('module', function ($query) use ($enrolledCourseIds) {
-            $query->whereIn('course_id', $enrolledCourseIds);
-        })->pluck('id');
+        $moduleIds = \App\Models\CourseModule::whereIn('course_id', $enrolledCourseIds)->pluck('id');
 
-        return Quiz::whereIn('lesson_id', $lessonIds)
+        return Quiz::whereIn('course_module_id', $moduleIds)
             ->where('is_active', true)
-            ->with(['lesson.module.course', 'questions'])
+            ->with(['module.course', 'questions'])
             ->latest()
             ->paginate(9, pageName: 'quizzes_page');
     }

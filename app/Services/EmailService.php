@@ -22,6 +22,13 @@ class EmailService
             // Send invoice email to student
             Mail::to($studentEmail)->send(new \App\Mail\CourseInvoiceMail($invoice));
 
+            if (!empty($invoice->customer_phone)) {
+                TwilioSmsService::send(
+                    $invoice->customer_phone,
+                    "Your invoice #{$invoice->invoice_number} has been sent. Total amount: ₦{$invoice->total_amount}."
+                );
+            }
+
             Log::info('Course invoice email sent successfully', [
                 'invoice_number' => $invoice->invoice_number,
                 'recipient' => $studentEmail,

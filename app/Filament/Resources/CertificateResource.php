@@ -25,7 +25,7 @@ class CertificateResource extends Resource
 
     protected static ?string $navigationGroup = 'Course Management';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 7;
 
     protected static ?string $recordTitleAttribute = 'certificate_code';
 

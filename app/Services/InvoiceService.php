@@ -299,6 +299,13 @@ HTML;
                     ]);
             });
 
+            if (!empty($invoice->customer_phone)) {
+                TwilioSmsService::send(
+                    $invoice->customer_phone,
+                    "Your invoice #{$invoice->invoice_number} has been sent. Total amount: ₦{$invoice->total_amount}."
+                );
+            }
+
             $invoice->markAsSent();
 
             return true;

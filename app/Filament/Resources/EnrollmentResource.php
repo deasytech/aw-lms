@@ -22,7 +22,7 @@ class EnrollmentResource extends Resource
 
     protected static ?string $navigationGroup = 'Course Management';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 6;
 
     protected static ?string $recordTitleAttribute = 'id';
 

@@ -23,7 +23,7 @@ class CourseContentResource extends Resource
 
   protected static ?string $navigationGroup = 'Course Management';
 
-  protected static ?int $navigationSort = 6;
+  protected static ?int $navigationSort = 5;
 
   protected static ?string $navigationLabel = 'Course Contents';
 

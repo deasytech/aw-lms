@@ -5,100 +5,384 @@ namespace App\Livewire\Courses;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Lesson;
-use App\Models\CourseContent;
-use App\Models\Material;
-use App\Models\Quiz;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
-#[Layout('components.layouts.app')]
+#[Layout('components.layouts.course-player')]
 class CoursePlayer extends Component
 {
-  public $course;
-  public $modules;
-  public $activeLesson = null;
-  public $activeLessonContents = [];
-  public $activeLessonMaterials = [];
-  public $activeLessonQuizzes = [];
-  public $enrollment;
+    public $course;
+    public $modules;
+    public $activeLesson = null;
+    public $activeLessonContents = [];
+    public $activeLessonQuizzes = [];
+    public $activeQuiz = null;
+    public $enrollment;
+    public bool $showingIntroVideo = false;
+    public array $expandedModules = [];
+    public string $searchQuery = '';
 
-  public function mount($slug, $lessonId = null)
-  {
-    $user = Auth::user();
+    public function mount($slug, $lessonId = null)
+    {
+        $user = Auth::user();
 
-    if (!$user) {
-      abort(403, 'You must be logged in to access course content.');
-    }
-
-    $this->course = Course::where('slug', $slug)
-      ->with(['modules.lessons.contents', 'modules.lessons.materials', 'modules.lessons.quizzes'])
-      ->firstOrFail();
-
-    // Verify user is enrolled
-    $this->enrollment = Enrollment::where('user_id', $user->id)
-      ->where('course_id', $this->course->id)
-      ->first();
-
-    if (!$this->enrollment) {
-      abort(403, 'You must be enrolled in this course to access its content.');
-    }
-
-    $this->modules = $this->course->modules;
-
-    // Load the first lesson by default, or the specified lesson
-    if ($lessonId) {
-      $this->loadLesson(Lesson::findOrFail($lessonId));
-    } else {
-      $firstModule = $this->modules->first();
-      if ($firstModule && $firstModule->lessons->isNotEmpty()) {
-        $this->loadLesson($firstModule->lessons->first());
-      }
-    }
-  }
-
-  public function loadLesson(Lesson $lesson)
-  {
-    // Verify the lesson belongs to this course
-    if ($lesson->course_module_id !== $this->modules->pluck('id')->contains($lesson->course_module_id)) {
-      // Cross-check by loading module
-      $moduleInCourse = $this->modules->firstWhere('id', $lesson->course_module_id);
-      if (!$moduleInCourse) {
-        abort(404);
-      }
-    }
-
-    $this->activeLesson = $lesson;
-    $this->activeLessonContents = $lesson->contents()->active()->ordered()->get();
-    $this->activeLessonMaterials = $lesson->materials;
-    $this->activeLessonQuizzes = $lesson->quizzes()->where('is_active', true)->with('questions')->get();
-
-    // Update enrollment progress
-    $totalLessons = $this->modules->sum(fn($m) => $m->lessons->count());
-    $lessonIndex = 0;
-    foreach ($this->modules as $module) {
-      foreach ($module->lessons as $idx => $l) {
-        $lessonIndex++;
-        if ($l->id === $lesson->id) {
-          break 2;
+        if (!$user) {
+            abort(403, 'You must be logged in to access course content.');
         }
-      }
+
+        $this->course = Course::where('slug', $slug)->firstOrFail();
+
+        $this->enrollment = Enrollment::where('user_id', $user->id)
+            ->where('course_id', $this->course->id)
+            ->first();
+
+        if (!$this->enrollment) {
+            abort(403, 'You must be enrolled in this course to access its content.');
+        }
+
+        $this->modules = $this->loadModules();
+
+        if ($lessonId) {
+            $lesson = Lesson::findOrFail($lessonId);
+            // Respect locking — only load if module is unlocked
+            if (!$this->isModuleLocked($this->modules->firstWhere('id', $lesson->course_module_id))) {
+                $this->expandedModules[$lesson->course_module_id] = true;
+                $this->loadLesson($lesson);
+            }
+        }
+
+        if (!$this->activeLesson) {
+            // Restore the last visited lesson for this enrollment
+            $lastLessonId = $this->enrollment->last_lesson_id;
+            if ($lastLessonId) {
+                $lastLesson = Lesson::find($lastLessonId);
+                if ($lastLesson) {
+                    $module = $this->modules->firstWhere('id', $lastLesson->course_module_id);
+                    if ($module && !$this->isModuleLocked($module)) {
+                        $this->expandedModules[$lastLesson->course_module_id] = true;
+                        $this->loadLesson($lastLesson);
+                    }
+                }
+            }
+        }
+
+        if (!$this->activeLesson) {
+            if ($this->course->intro_video) {
+                $this->showingIntroVideo = true;
+            } else {
+                $firstModule = $this->modules->first();
+                if ($firstModule) {
+                    $this->expandedModules[$firstModule->id] = true;
+                    if ($firstModule->lessons->isNotEmpty()) {
+                        $this->loadLesson($firstModule->lessons->first());
+                    }
+                }
+            }
+        }
     }
-    $progress = min(round(($lessonIndex / max($totalLessons, 1)) * 100), 100);
 
-    if ($this->enrollment && $progress > $this->enrollment->progress) {
-      $this->enrollment->update(['progress' => $progress]);
+    public function selectIntroVideo(): void
+    {
+        $this->showingIntroVideo = true;
+        $this->activeLesson = null;
+        $this->activeQuiz = null;
+        $this->activeLessonContents = [];
+        $this->activeLessonQuizzes = [];
     }
-  }
 
-  public function selectLesson($lessonId)
-  {
-    $lesson = Lesson::findOrFail($lessonId);
-    $this->loadLesson($lesson);
-  }
+    private function loadModules()
+    {
+        return $this->course->modules()
+            ->with([
+                'lessons',
+                'quizzes',
+                'quizzes.questions',
+            ])
+            ->get();
+    }
 
-  public function render()
-  {
-    return view('livewire.courses.course-player');
-  }
+    public function loadLesson(Lesson $lesson)
+    {
+        $moduleInCourse = $this->modules->firstWhere('id', $lesson->course_module_id);
+        if (!$moduleInCourse) {
+            abort(404);
+        }
+
+        $this->activeLesson = $lesson;
+        $module = $this->modules->firstWhere('id', $lesson->course_module_id);
+        $this->activeLessonContents = $lesson->contents()->active()->ordered()->get();
+        $this->activeLessonQuizzes = collect();
+
+        $this->enrollment->updateQuietly(['last_lesson_id' => $lesson->id]);
+    }
+
+    public function selectLesson($lessonId)
+    {
+        $lesson = Lesson::findOrFail($lessonId);
+        $module = $this->modules->firstWhere('id', $lesson->course_module_id);
+
+        if ($module && $this->isModuleLocked($module)) {
+            return;
+        }
+
+        $this->showingIntroVideo = false;
+        $this->activeQuiz = null;
+        $this->expandedModules[$lesson->course_module_id] = true;
+        $this->loadLesson($lesson);
+    }
+
+    public function selectQuiz($quizId)
+    {
+        foreach ($this->modules as $module) {
+            if ($this->isModuleLocked($module)) continue;
+            foreach ($module->quizzes as $quiz) {
+                if ($quiz->id == $quizId) {
+                    $this->showingIntroVideo = false;
+                    $this->activeLesson = null;
+                    $this->activeLessonContents = [];
+                                $this->activeLessonQuizzes = [];
+                    $this->expandedModules[$module->id] = true;
+                    $this->activeQuiz = $quiz->load('questions', 'module');
+                    return;
+                }
+            }
+        }
+    }
+
+    public function completeModuleAndContinue($quizId)
+    {
+        // Find the module that owns this quiz
+        $targetModule = null;
+        foreach ($this->modules as $module) {
+            foreach ($module->quizzes as $quiz) {
+                if ($quiz->id == $quizId) {
+                    $targetModule = $module;
+                    break 2;
+                }
+            }
+        }
+
+        if (!$targetModule) return;
+
+        // Mark every lesson in the module as complete
+        $completed = $this->enrollment->completed_lessons ?? [];
+        foreach ($targetModule->lessons as $lesson) {
+            if (!in_array($lesson->id, $completed)) {
+                $completed[] = $lesson->id;
+            }
+        }
+        $this->enrollment->update(['completed_lessons' => $completed]);
+        $this->recalculateProgress($completed);
+        $this->enrollment->refresh();
+
+        // Reload modules so locking state is fresh
+        $this->modules = $this->loadModules();
+        $modules = $this->modules->values();
+        $currentIdx = $modules->search(fn($m) => $m->id === $targetModule->id);
+
+        // Navigate to the first lesson of the next module, if one exists
+        if ($currentIdx !== false && $currentIdx < $modules->count() - 1) {
+            $nextModule = $modules->get($currentIdx + 1);
+            $this->expandedModules[$nextModule->id] = true;
+            $this->activeQuiz = null;
+            $firstLesson = $nextModule->lessons->first();
+            if ($firstLesson) {
+                $this->loadLesson($firstLesson);
+            }
+        }
+    }
+
+    public function toggleModule($moduleId)
+    {
+        if (isset($this->expandedModules[$moduleId])) {
+            unset($this->expandedModules[$moduleId]);
+        } else {
+            $this->expandedModules[$moduleId] = true;
+        }
+    }
+
+    public function completeAndContinue()
+    {
+        $this->markCurrentLessonComplete();
+        $this->advanceToNextLesson();
+    }
+
+    public function nextLesson()
+    {
+        $this->advanceToNextLesson();
+    }
+
+    public function markCurrentLessonComplete()
+    {
+        if (!$this->activeLesson) return;
+
+        $completed = $this->enrollment->completed_lessons ?? [];
+
+        if (!in_array($this->activeLesson->id, $completed)) {
+            $completed[] = $this->activeLesson->id;
+            $this->enrollment->update(['completed_lessons' => $completed]);
+            $this->recalculateProgress($completed);
+            $this->enrollment->refresh();
+        }
+    }
+
+    public function markCurrentLessonIncomplete()
+    {
+        if (!$this->activeLesson) return;
+
+        $completed = array_values(
+            array_filter(
+                $this->enrollment->completed_lessons ?? [],
+                fn($id) => $id !== $this->activeLesson->id
+            )
+        );
+
+        $this->enrollment->update(['completed_lessons' => $completed]);
+        $this->recalculateProgress($completed);
+        $this->enrollment->refresh();
+    }
+
+    private function advanceToNextLesson()
+    {
+        $allLessons = collect();
+        foreach ($this->modules as $module) {
+            foreach ($module->lessons as $lesson) {
+                $allLessons->push($lesson);
+            }
+        }
+
+        if (!$this->activeLesson) {
+            if ($allLessons->isNotEmpty()) {
+                $this->loadLesson($allLessons->first());
+            }
+            return;
+        }
+
+        $currentLesson = $this->activeLesson;
+        $currentModule = $this->modules->firstWhere('id', $currentLesson->course_module_id);
+
+        // If this is the last lesson in the module and the module has active quizzes, go to the quiz
+        if ($currentModule) {
+            $isLastInModule = $currentModule->lessons->last()?->id === $currentLesson->id;
+            if ($isLastInModule) {
+                $activeQuiz = $currentModule->quizzes->firstWhere('is_active', true);
+                if ($activeQuiz) {
+                    $this->selectQuiz($activeQuiz->id);
+                    return;
+                }
+            }
+        }
+
+        $currentIndex = $allLessons->search(fn($l) => $l->id === $currentLesson->id);
+        if ($currentIndex !== false && $currentIndex < $allLessons->count() - 1) {
+            $next = $allLessons->get($currentIndex + 1);
+            $nextModule = $this->modules->firstWhere('id', $next->course_module_id);
+
+            if (!$this->isModuleLocked($nextModule)) {
+                $this->expandedModules[$next->course_module_id] = true;
+                $this->loadLesson($next);
+            }
+        }
+    }
+
+    private function recalculateProgress(array $completedLessonIds): void
+    {
+        $totalLessons = $this->modules->sum(fn($m) => $m->lessons->count());
+        $progress = min(round((count($completedLessonIds) / max($totalLessons, 1)) * 100), 100);
+
+        if ($progress !== (int) $this->enrollment->progress) {
+            $this->enrollment->update(['progress' => $progress]);
+        }
+    }
+
+    public function isModuleLocked($module): bool
+    {
+        if (!$module) return false;
+
+        $modules = $this->modules->values();
+        $moduleIndex = $modules->search(fn($m) => $m->id === $module->id);
+
+        if ($moduleIndex === 0 || $moduleIndex === false) return false;
+
+        $prevModule = $modules->get($moduleIndex - 1);
+        $completedIds = $this->enrollment->completed_lessons ?? [];
+
+        return !$prevModule->lessons->every(fn($l) => in_array($l->id, $completedIds));
+    }
+
+    public function render()
+    {
+        $this->modules = $this->loadModules();
+
+        $completedLessonIds = $this->enrollment->completed_lessons ?? [];
+        $lockedModules = $this->lockedModules();
+
+        return view('livewire.courses.course-player', [
+            'filteredModules' => $this->filteredModules(),
+            'moduleCompletions' => $this->moduleCompletions($completedLessonIds),
+            'lockedModules' => $lockedModules,
+            'completedLessonIds' => $completedLessonIds,
+            'moduleQuizzes' => $this->moduleQuizzes(),
+            'isCurrentLessonCompleted' => $this->activeLesson
+                ? in_array($this->activeLesson->id, $completedLessonIds)
+                : false,
+        ]);
+    }
+
+    private function moduleQuizzes(): array
+    {
+        $result = [];
+        foreach ($this->modules as $module) {
+            $result[$module->id] = $module->quizzes
+                ->filter(fn($q) => $q->is_active)
+                ->values();
+        }
+        return $result;
+    }
+
+    private function filteredModules()
+    {
+        if (!$this->searchQuery) {
+            return $this->modules;
+        }
+        return $this->modules->map(function ($module) {
+            $clone = clone $module;
+            $filtered = $module->lessons->filter(
+                fn($l) => str_contains(strtolower($l->title), strtolower($this->searchQuery))
+            )->values();
+            $clone->setRelation('lessons', $filtered);
+            return $clone;
+        })->filter(fn($m) => $m->lessons->isNotEmpty());
+    }
+
+    private function moduleCompletions(array $completedLessonIds): array
+    {
+        $result = [];
+        foreach ($this->modules as $module) {
+            $result[$module->id] = $module->lessons->filter(
+                fn($l) => in_array($l->id, $completedLessonIds)
+            )->count();
+        }
+        return $result;
+    }
+
+    private function lockedModules(): array
+    {
+        $locked = [];
+        $modules = $this->modules->values();
+        $completedIds = $this->enrollment->completed_lessons ?? [];
+
+        foreach ($modules as $idx => $module) {
+            if ($idx === 0) {
+                $locked[$module->id] = false;
+                continue;
+            }
+            $prevModule = $modules->get($idx - 1);
+            $allPrevDone = $prevModule->lessons->every(fn($l) => in_array($l->id, $completedIds));
+            $locked[$module->id] = !$allPrevDone;
+        }
+
+        return $locked;
+    }
 }

@@ -7,10 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Enrollment extends Model
 {
-    protected $fillable = ['user_id', 'course_id', 'progress', 'completed_at'];
+    protected $fillable = ['user_id', 'course_id', 'progress', 'completed_at', 'completed_lessons', 'last_lesson_id'];
 
     protected $casts = [
         'completed_at' => 'datetime',
+        'completed_lessons' => 'array',
     ];
 
     protected static function booted(): void

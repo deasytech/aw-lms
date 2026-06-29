@@ -6,48 +6,64 @@
 </head>
 
 <body class="min-h-screen bg-white dark:bg-zinc-800">
-    <flux:sidebar sticky stashable class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
+    <flux:sidebar sticky stashable collapsible="desktop"
+        class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
+
         <flux:sidebar.toggle class="lg:hidden" icon="x-mark" />
 
-        <a href="{{ route('home') }}" class="me-5 flex items-center space-x-2 rtl:space-x-reverse">
-            <img src="{{ asset('assets/images/logo/logo.png') }}" alt="AW Academy" class="h-10 w-auto">
-        </a>
+        {{-- Logo + desktop collapse toggle --}}
+        <div class="flex items-center justify-between gap-2 min-w-0">
+            <a href="{{ route('home') }}"
+                class="flex items-center gap-2 overflow-hidden min-w-0 in-data-flux-sidebar-collapsed-desktop:justify-center in-data-flux-sidebar-collapsed-desktop:w-full">
+                {{-- Full logo: visible when expanded --}}
+                <img src="{{ asset('assets/images/logo/logo.png') }}" alt="AW Academy"
+                    class="h-8 w-auto shrink-0 in-data-flux-sidebar-collapsed-desktop:hidden" />
+                {{-- Icon only: visible when collapsed --}}
+                <img src="{{ asset('assets/images/icon/icon-1.png') }}" alt="AW Academy"
+                    class="h-8 w-auto shrink-0 not-in-data-flux-sidebar-collapsed-desktop:hidden" />
+            </a>
+            {{-- Toggle button — hidden when collapsed, reappears on sidebar hover --}}
+            <flux:sidebar.collapse class="hidden lg:flex shrink-0" />
+        </div>
 
-        <flux:navlist variant="outline">
-            <flux:navlist.group :heading="__('Platform')" class="grid">
-                <flux:navlist.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')"
-                    wire:navigate>{{ __('Dashboard') }}</flux:navlist.item>
-                <flux:navlist.item icon="book-open" :href="route('my-courses')"
-                    :current="request()->routeIs('my-courses')" wire:navigate>{{ __('My Courses') }}</flux:navlist.item>
-                <flux:navlist.item icon="document-text" :href="route('my-invoices')"
-                    :current="request()->routeIs('my-invoices')" wire:navigate>{{ __('My Invoices') }}
-                </flux:navlist.item>
-                <flux:navlist.item icon="question-mark-circle" :href="route('my-quizzes')"
-                    :current="request()->routeIs('my-quizzes')" wire:navigate>{{ __('My Quizzes') }}
-                </flux:navlist.item>
-                <flux:navlist.item icon="trophy" :href="route('my-certificates')"
-                    :current="request()->routeIs('my-certificates')" wire:navigate>{{ __('My Certificates') }}
-                </flux:navlist.item>
-            </flux:navlist.group>
-        </flux:navlist>
+        <flux:sidebar.nav>
+            <div class="px-3 py-2 in-data-flux-sidebar-collapsed-desktop:hidden">
+                <div class="text-sm text-zinc-400 font-medium leading-none">{{ __('Platform') }}</div>
+            </div>
+            <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')"
+                wire:navigate>
+                {{ __('Dashboard') }}
+            </flux:sidebar.item>
+            <flux:sidebar.item icon="book-open" :href="route('my-courses')" :current="request()->routeIs('my-courses')"
+                wire:navigate>
+                {{ __('My Courses') }}
+            </flux:sidebar.item>
+            <flux:sidebar.item icon="document-text" :href="route('my-invoices')"
+                :current="request()->routeIs('my-invoices')" wire:navigate>
+                {{ __('My Invoices') }}
+            </flux:sidebar.item>
+            <flux:sidebar.item icon="trophy" :href="route('my-certificates')"
+                :current="request()->routeIs('my-certificates')" wire:navigate>
+                {{ __('My Certificates') }}
+            </flux:sidebar.item>
+        </flux:sidebar.nav>
 
         <flux:spacer />
 
-        <flux:navlist variant="outline">
-            <flux:navlist.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit"
+        <flux:sidebar.nav>
+            <flux:sidebar.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit"
                 target="_blank">
                 {{ __('Repository') }}
-            </flux:navlist.item>
-
-            <flux:navlist.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire"
+            </flux:sidebar.item>
+            <flux:sidebar.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire"
                 target="_blank">
                 {{ __('Documentation') }}
-            </flux:navlist.item>
-        </flux:navlist>
+            </flux:sidebar.item>
+        </flux:sidebar.nav>
 
         <!-- Desktop User Menu -->
         <flux:dropdown class="hidden lg:block" position="bottom" align="start">
-            <flux:profile :name="auth()->user()->name" :initials="auth()->user()->initials()"
+            <flux:sidebar.profile :name="auth()->user()->name" :initials="auth()->user()->initials()"
                 icon:trailing="chevrons-up-down" />
 
             <flux:menu class="w-[220px]">
@@ -60,7 +76,6 @@
                                     {{ auth()->user()->initials() }}
                                 </span>
                             </span>
-
                             <div class="grid flex-1 text-start text-sm leading-tight">
                                 <span class="truncate font-semibold">{{ auth()->user()->name }}</span>
                                 <span class="truncate text-xs">{{ auth()->user()->email }}</span>
@@ -68,16 +83,13 @@
                         </div>
                     </div>
                 </flux:menu.radio.group>
-
                 <flux:menu.separator />
-
                 <flux:menu.radio.group>
-                    <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate>{{ __('Settings') }}
+                    <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate>
+                        {{ __('Settings') }}
                     </flux:menu.item>
                 </flux:menu.radio.group>
-
                 <flux:menu.separator />
-
                 <form method="POST" action="{{ route('logout') }}" class="w-full">
                     @csrf
                     <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full">
@@ -107,7 +119,6 @@
                                     {{ auth()->user()->initials() }}
                                 </span>
                             </span>
-
                             <div class="grid flex-1 text-start text-sm leading-tight">
                                 <span class="truncate font-semibold">{{ auth()->user()->name }}</span>
                                 <span class="truncate text-xs">{{ auth()->user()->email }}</span>

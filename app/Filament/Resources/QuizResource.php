@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\QuizResource\Pages;
 use App\Filament\Resources\QuizResource\RelationManagers;
+use App\Filament\Resources\QuizResource\RelationManagers\QuestionsRelationManager;
 use App\Models\Quiz;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -22,7 +23,7 @@ class QuizResource extends Resource
 
     protected static ?string $navigationGroup = 'Course Management';
 
-    protected static ?int $navigationSort = 7;
+    protected static ?int $navigationSort = 4;
 
     protected static ?string $recordTitleAttribute = 'title';
 
@@ -32,12 +33,12 @@ class QuizResource extends Resource
             ->schema([
                 Forms\Components\Section::make('Quiz Details')
                     ->schema([
-                        Forms\Components\Select::make('lesson_id')
-                            ->relationship('lesson', 'title')
+                        Forms\Components\Select::make('course_module_id')
+                            ->relationship('module', 'title')
                             ->searchable()
                             ->preload()
                             ->required()
-                            ->helperText('Select the lesson this quiz belongs to'),
+                            ->helperText('Select the module this quiz belongs to'),
                         Forms\Components\TextInput::make('title')
                             ->required()
                             ->maxLength(255)
@@ -63,6 +64,7 @@ class QuizResource extends Resource
                             ->numeric()
                             ->suffix('minutes')
                             ->minValue(0)
+                            ->required()
                             ->helperText('Time limit for the quiz (0 for no limit)'),
                         Forms\Components\TextInput::make('max_attempts')
                             ->numeric()
@@ -88,11 +90,11 @@ class QuizResource extends Resource
                     ->sortable()
                     ->weight('medium')
                     ->description(fn($record) => str($record->description)->limit(20)),
-                Tables\Columns\TextColumn::make('lesson.title')
-                    ->label('Lesson')
+                Tables\Columns\TextColumn::make('module.title')
+                    ->label('Module')
                     ->searchable()
                     ->sortable()
-                    ->description(fn($record) => $record->lesson->module->title),
+                    ->description(fn($record) => $record->module->course->title),
                 Tables\Columns\TextColumn::make('passing_score')
                     ->numeric()
                     ->sortable()
@@ -128,8 +130,8 @@ class QuizResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('lesson')
-                    ->relationship('lesson', 'title')
+                Tables\Filters\SelectFilter::make('module')
+                    ->relationship('module', 'title')
                     ->searchable()
                     ->preload(),
                 Tables\Filters\TernaryFilter::make('is_active')
@@ -153,7 +155,7 @@ class QuizResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            QuestionsRelationManager::class,
         ];
     }
 

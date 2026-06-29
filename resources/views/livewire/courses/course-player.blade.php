@@ -1,304 +1,771 @@
-<div>
-    <style>
-        .cp-layout {
-            display: flex;
-            min-height: calc(100vh - 80px);
-            background: #f8f9fa;
-        }
+<div class="flex h-screen overflow-hidden bg-white" style="font-family: 'Instrument Sans', sans-serif;">
 
-        .cp-sidebar {
-            width: 340px;
-            min-width: 340px;
-            background: #fff;
-            border-right: 1px solid #e5e7eb;
-            overflow-y: auto;
-            padding: 20px 0;
-        }
+    {{-- ===== LEFT SIDEBAR: Course Navigation ===== --}}
+    <aside class="w-[360px] min-w-[360px] border-r border-gray-200 bg-white flex flex-col overflow-hidden">
 
-        .cp-main {
-            flex: 1;
-            overflow-y: auto;
-            padding: 32px 40px;
-        }
+        {{-- Course Title + Progress --}}
+        <div class="px-5 pt-5 pb-4 border-b border-gray-100">
+            <h1 class="text-[17px] font-bold text-gray-900 leading-snug mb-3">{{ $course->title }}</h1>
+            <div class="h-[3px] bg-gray-200 rounded-full mb-1.5 overflow-hidden">
+                <div class="h-full bg-gray-900 rounded-full transition-all duration-300"
+                    style="width: {{ $enrollment->progress ?? 0 }}%"></div>
+            </div>
+            <span class="text-sm font-semibold text-gray-700">
+                <strong>{{ $enrollment->progress ?? 0 }}%</strong> complete
+            </span>
+        </div>
 
-        .cp-course-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: #525155;
-            padding: 0 20px 16px;
-            border-bottom: 1px solid #e5e7eb;
-            margin-bottom: 8px;
-        }
-
-        .cp-module {
-            border-bottom: 1px solid #f0f0f0;
-        }
-
-        .cp-module-title {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 20px;
-            font-size: 14px;
-            font-weight: 600;
-            color: #525155;
-            cursor: default;
-        }
-
-        .cp-module-title i {
-            color: #ffbb10;
-            font-size: 16px;
-        }
-
-        .cp-lesson {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 20px 10px 44px;
-            font-size: 13px;
-            color: #6b7280;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            border-left: 3px solid transparent;
-        }
-
-        .cp-lesson:hover {
-            background: #f9fafb;
-            color: #525155;
-        }
-
-        .cp-lesson.active {
-            background: #fffbeb;
-            color: #525155;
-            font-weight: 600;
-            border-left-color: #ffbb10;
-        }
-
-        .cp-lesson i {
-            font-size: 14px;
-            width: 18px;
-            text-align: center;
-        }
-
-        .cp-lesson .cp-lesson-title {
-            flex: 1;
-        }
-
-        .cp-lesson .cp-lesson-duration {
-            font-size: 11px;
-            color: #9ca3af;
-        }
-
-        .cp-content-section {
-            margin-bottom: 28px;
-        }
-
-        .cp-content-section h5 {
-            font-size: 18px;
-            font-weight: 700;
-            color: #525155;
-            margin-bottom: 8px;
-            padding-bottom: 8px;
-            border-bottom: 2px solid #ffbb10;
-            display: inline-block;
-        }
-
-        .cp-content-section .cp-content-body {
-            font-size: 15px;
-            line-height: 1.8;
-            color: #4b5563;
-        }
-
-        .cp-content-body ul,
-        .cp-content-body ol {
-            padding-left: 24px;
-            margin-bottom: 12px;
-        }
-
-        .cp-content-body ul {
-            list-style: disc;
-        }
-
-        .cp-content-body ol {
-            list-style: decimal;
-        }
-
-        .cp-content-body li {
-            margin-bottom: 6px;
-        }
-
-        .cp-content-body strong {
-            color: #525155;
-        }
-
-        .cp-back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 14px;
-            color: #6b7280;
-            margin-bottom: 24px;
-            text-decoration: none;
-        }
-
-        .cp-back-link:hover {
-            color: #ffbb10;
-        }
-
-        .cp-empty {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 60px 20px;
-            color: #9ca3af;
-        }
-
-        .cp-empty i {
-            font-size: 48px;
-            margin-bottom: 16px;
-        }
-    </style>
-
-    <div class="cp-layout">
-        <!-- Sidebar: Module & Lesson Navigation -->
-        <div class="cp-sidebar">
-            <div class="cp-course-title">{{ $course->title }}</div>
-
-            @forelse($modules as $module)
-                <div class="cp-module">
-                    <div class="cp-module-title">
-                        <i class="fa-regular fa-folder-open"></i>
-                        {{ $module->title }}
-                    </div>
-                    @foreach ($module->lessons as $lesson)
-                        <div class="cp-lesson {{ $activeLesson && $activeLesson->id === $lesson->id ? 'active' : '' }}"
-                            wire:click="selectLesson({{ $lesson->id }})">
-                            <i class="fa-regular fa-file-lines"></i>
-                            <span class="cp-lesson-title">{{ $lesson->title }}</span>
-                            @if ($lesson->duration)
-                                <span class="cp-lesson-duration">{{ $lesson->duration }}min</span>
-                            @endif
-                        </div>
-                    @endforeach
-                </div>
-            @empty
-                <div class="cp-empty">
-                    <i class="fa-regular fa-folder-open"></i>
-                    <p>No modules available yet.</p>
-                </div>
-            @endforelse
-
-            <!-- Progress summary -->
-            <div style="padding: 20px; border-top: 1px solid #e5e7eb; margin-top: auto;">
-                <div style="display:flex;justify-content:space-between;font-size:13px;color:#6b7280;margin-bottom:6px;">
-                    <span>Progress</span>
-                    <span>{{ $enrollment->progress ?? 0 }}%</span>
-                </div>
-                <div style="height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;">
-                    <div
-                        style="height:100%;width:{{ $enrollment->progress ?? 0 }}%;background:#ffbb10;border-radius:3px;transition:width 0.3s;">
-                    </div>
-                </div>
+        {{-- Search --}}
+        <div class="px-4 py-3 border-b border-gray-100">
+            <div class="relative">
+                <input wire:model.live.debounce.300ms="searchQuery" type="text" placeholder="Search by lesson title"
+                    class="w-full border border-gray-200 rounded px-3 py-2 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-gray-300 pr-8 text-gray-700 placeholder-gray-400" />
+                <svg class="absolute right-2.5 top-2.5 w-4 h-4 text-gray-400 pointer-events-none" fill="none"
+                    stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
             </div>
         </div>
 
-        <!-- Main Content Area -->
-        <div class="cp-main">
-            @if ($activeLesson)
-                <a href="{{ route('my-courses') }}" class="cp-back-link">
-                    <i class="fa-regular fa-arrow-left"></i> Back to My Courses
-                </a>
+        {{-- Module + Lesson Accordion --}}
+        <div class="flex-1 overflow-y-auto">
 
-                <h3 style="font-size:24px;font-weight:700;color:#525155;margin-bottom:24px;">
-                    {{ $activeLesson->title }}
-                </h3>
-
-                @if ($activeLesson->description)
-                    <div style="font-size:15px;color:#6b7280;margin-bottom:24px;line-height:1.7;">
-                        {{ $activeLesson->description }}
-                    </div>
-                @endif
-
-                <!-- Content Sections -->
-                @forelse ($activeLessonContents as $content)
-                    @php
-                        $sectionLabel = match ($content->type) {
-                            'lesson_overview' => 'Lesson Overview',
-                            'learning_objective' => 'Learning Objectives',
-                            'lecture_note' => 'Lecture Notes',
-                            'practical_example' => 'Practical Example',
-                            'learner_task' => 'Learner Task',
-                            'key_takeaway' => 'Key Takeaways',
-                            'quiz_question' => 'Quiz Questions',
-                            'video_idea' => 'Video Idea',
-                            'faq' => 'Frequently Asked Question',
-                            'definition' => 'Definition',
-                            default => ucwords(str_replace('_', ' ', $content->type)),
-                        };
-                    @endphp
-                    <div class="cp-content-section">
-                        <h5>{{ $content->title ?: $sectionLabel }}</h5>
-                        <div class="cp-content-body">
-                            {!! $content->content !!}
+            {{-- Course Introductory Video --}}
+            @if ($course->intro_video)
+                <div wire:key="intro-video" class="border-b border-gray-100">
+                    <button wire:click="selectIntroVideo"
+                        class="w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-gray-50
+                        {{ $showingIntroVideo ? 'bg-amber-50' : '' }}">
+                        <div
+                            class="shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center
+                            {{ $showingIntroVideo ? 'border-gray-900 bg-gray-900' : 'border-gray-300' }}">
+                            @if ($showingIntroVideo)
+                                <div class="w-2.5 h-2.5 rounded-full bg-white"></div>
+                            @endif
                         </div>
-                    </div>
-                @empty
-                    <div class="cp-content-section">
-                        <p style="color:#9ca3af;">No content available for this lesson.</p>
-                    </div>
-                @endforelse
-
-                <!-- Materials -->
-                @if ($activeLessonMaterials && $activeLessonMaterials->isNotEmpty())
-                    <div class="cp-content-section">
-                        <h5>Materials & Resources</h5>
-                        <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
-                            @foreach ($activeLessonMaterials as $material)
-                                <a href="{{ $material->file_url ? asset('storage/' . $material->file_url) : '#' }}"
-                                    target="_blank"
-                                    style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border:1px solid #e5e7eb;border-radius:8px;text-decoration:none;color:#525155;font-size:14px;transition:border-color 0.15s;">
-                                    <i class="fa-regular fa-file-pdf" style="color:#ffbb10;font-size:20px;"></i>
-                                    <span style="flex:1;">{{ $material->title }}</span>
-                                    <i class="fa-regular fa-download" style="color:#9ca3af;"></i>
-                                </a>
-                            @endforeach
-                        </div>
-                    </div>
-                @endif
-
-                <!-- Quizzes -->
-                @if ($activeLessonQuizzes && $activeLessonQuizzes->isNotEmpty())
-                    <div class="cp-content-section">
-                        <h5>Quizzes</h5>
-                        @foreach ($activeLessonQuizzes as $quiz)
-                            <div
-                                style="padding:16px;background:#fff;border:1px solid #e5e7eb;border-radius:8px;margin-top:12px;">
-                                <div
-                                    style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-                                    <div>
-                                        <strong style="font-size:15px;color:#525155;">{{ $quiz->title }}</strong>
-                                        <span style="font-size:13px;color:#9ca3af;margin-left:8px;">
-                                            ({{ $quiz->questions->count() }} questions)
-                                        </span>
-                                    </div>
-                                    <span style="font-size:13px;color:#6b7280;">Pass:
-                                        {{ $quiz->passing_score }}%</span>
-                                </div>
-                                <a href="{{ route('my-quizzes') }}" class="theme-btn style1"
-                                    style="padding:8px 20px;font-size:13px;display:inline-flex;align-items:center;gap:6px;">
-                                    <i class="fa-regular fa-pen-to-square"></i> Take Quiz
-                                </a>
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
-            @else
-                <div class="cp-empty">
-                    <i class="fa-regular fa-book-open"></i>
-                    <p>Select a lesson from the sidebar to begin learning.</p>
+                        <span class="flex-1 text-sm font-bold text-gray-900 leading-snug">How to use this course</span>
+                        <span
+                            class="text-[10px] font-semibold text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded uppercase tracking-wide shrink-0">VIDEO</span>
+                    </button>
                 </div>
             @endif
+
+            @forelse($filteredModules as $module)
+                @php
+                    $isExpanded = isset($expandedModules[$module->id]);
+                    $total = $module->lessons->count();
+                    $done = $moduleCompletions[$module->id] ?? 0;
+                    $isLocked = $lockedModules[$module->id] ?? false;
+                    $moduleAllDone = $done === $total && $total > 0;
+                @endphp
+
+                <div wire:key="module-{{ $module->id }}" class="border-b border-gray-100">
+                    {{-- Module Header --}}
+                    <button wire:click="toggleModule({{ $module->id }})"
+                        class="w-full flex items-start gap-3 px-4 py-3.5 text-left transition-colors
+                        {{ $isLocked ? 'hover:bg-gray-50 opacity-70' : 'hover:bg-gray-50' }}">
+
+                        {{-- Circle / Lock icon --}}
+                        @if ($isLocked)
+                            <div
+                                class="mt-0.5 shrink-0 w-5 h-5 rounded-full border-2 border-gray-300 bg-gray-50 flex items-center justify-center">
+                                <svg class="w-2.5 h-2.5 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        d="M17 11V7A5 5 0 007 7v4H5a1 1 0 00-1 1v9a1 1 0 001 1h14a1 1 0 001-1v-9a1 1 0 00-1-1h-2zm-5 6a2 2 0 110-4 2 2 0 010 4zm3-6H9V7a3 3 0 016 0v4z" />
+                                </svg>
+                            </div>
+                        @else
+                            <div
+                                class="mt-0.5 shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center
+                                {{ $moduleAllDone ? 'border-gray-900 bg-gray-900' : ($done > 0 ? 'border-gray-900' : 'border-gray-300') }}">
+                                @if ($moduleAllDone)
+                                    <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
+                                            d="M5 13l4 4L19 7" />
+                                    </svg>
+                                @elseif($done > 0)
+                                    <div class="w-2.5 h-2.5 rounded-full bg-gray-900"></div>
+                                @endif
+                            </div>
+                        @endif
+
+                        {{-- Title --}}
+                        <div class="flex-1 min-w-0">
+                            <span
+                                class="text-sm font-bold leading-snug {{ $isLocked ? 'text-gray-400' : 'text-gray-900' }}">
+                                {{ $module->title }}
+                            </span>
+                        </div>
+
+                        @if ($isLocked)
+                            <span
+                                class="text-[10px] font-semibold text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded shrink-0 mt-0.5 uppercase tracking-wide">
+                                Locked
+                            </span>
+                        @else
+                            <span
+                                class="text-xs text-gray-500 shrink-0 font-medium mt-0.5">{{ $done }}/{{ $total }}</span>
+                        @endif
+
+                        <svg class="w-4 h-4 text-gray-400 shrink-0 mt-0.5 transition-transform {{ $isExpanded ? 'rotate-180' : '' }}"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+
+                    {{-- Lessons --}}
+                    @if ($isExpanded)
+                        <div class="pb-2 relative">
+                            {{-- Vertical connector line --}}
+                            <div
+                                class="absolute left-[27px] top-0 bottom-4 w-px {{ $isLocked ? 'bg-gray-100' : 'bg-gray-200' }}">
+                            </div>
+
+                            @foreach ($module->lessons as $lesson)
+                                @php
+                                    $isCurrent = $activeLesson && $lesson->id === $activeLesson->id;
+                                    $isDone = in_array($lesson->id, $completedLessonIds);
+                                    $type = $lesson->video_url ? 'VIDEO' : 'TEXT';
+                                    $duration = $lesson->duration ? $lesson->duration . ' MIN' : '< 1 MIN';
+                                @endphp
+
+                                <div wire:key="lesson-{{ $lesson->id }}">
+                                    @if ($isLocked)
+                                        {{-- Locked lesson (non-clickable) --}}
+                                        <div
+                                            class="w-full flex items-start gap-3 px-4 py-2 pl-[50px] cursor-not-allowed">
+                                            <div
+                                                class="relative z-10 mt-1 shrink-0 w-[14px] h-[14px] rounded-full border border-gray-200 bg-gray-50 flex items-center justify-center">
+                                                <svg class="w-2 h-2 text-gray-300" fill="currentColor"
+                                                    viewBox="0 0 24 24">
+                                                    <path
+                                                        d="M17 11V7A5 5 0 007 7v4H5a1 1 0 00-1 1v9a1 1 0 001 1h14a1 1 0 001-1v-9a1 1 0 00-1-1h-2zm-3 6a2 2 0 11-4 0 2 2 0 014 0zm0-6H9V7a3 3 0 016 0v4z" />
+                                                </svg>
+                                            </div>
+                                            <div class="flex-1 min-w-0">
+                                                <p class="text-sm leading-snug font-medium text-gray-300">
+                                                    {{ $lesson->title }}</p>
+                                                <p class="text-[11px] text-gray-300 mt-0.5">{{ $type }} ·
+                                                    {{ $duration }}</p>
+                                            </div>
+                                        </div>
+                                    @else
+                                        {{-- Unlocked lesson (clickable) --}}
+                                        <button wire:click="selectLesson({{ $lesson->id }})"
+                                            class="w-full flex items-start gap-3 px-4 py-2 pl-[50px] text-left hover:bg-gray-50 transition-colors
+                                        {{ $isCurrent ? 'bg-amber-50' : '' }}">
+                                            <div
+                                                class="relative z-10 mt-1 shrink-0 w-[14px] h-[14px] rounded-full border-2 flex items-center justify-center
+                                            {{ $isCurrent ? 'border-gray-900 bg-gray-900' : ($isDone ? 'border-green-600 bg-green-600' : 'border-gray-300 bg-white') }}">
+                                                @if ($isCurrent)
+                                                    <div class="w-[5px] h-[5px] rounded-full bg-white"></div>
+                                                @elseif($isDone)
+                                                    <svg class="w-2 h-2 text-white" fill="none" stroke="currentColor"
+                                                        viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="3" d="M5 13l4 4L19 7" />
+                                                    </svg>
+                                                @endif
+                                            </div>
+                                            <div class="flex-1 min-w-0">
+                                                <p
+                                                    class="text-sm leading-snug {{ $isCurrent ? 'font-semibold text-gray-900' : 'font-medium text-gray-700' }}">
+                                                    {{ $lesson->title }}
+                                                </p>
+                                                <p class="flex items-center gap-1 text-[11px] text-gray-400 mt-0.5">
+                                                    @if ($type === 'VIDEO')
+                                                        <svg class="w-3 h-3 shrink-0" fill="currentColor"
+                                                            viewBox="0 0 24 24">
+                                                            <path d="M4 4h10v16H4V4zm12 4l4-2v12l-4-2V8z" />
+                                                        </svg>
+                                                    @elseif($type === 'QUIZ')
+                                                        <svg class="w-3 h-3 shrink-0" fill="none"
+                                                            stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                                stroke-width="2"
+                                                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                                        </svg>
+                                                    @else
+                                                        <svg class="w-3 h-3 shrink-0" fill="none"
+                                                            stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                                stroke-width="2"
+                                                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                        </svg>
+                                                    @endif
+                                                    {{ $type }} · {{ $duration }}
+                                                </p>
+                                            </div>
+                                        </button>
+                                    @endif
+                                </div>
+                            @endforeach
+
+                            {{-- Module Quizzes (module conclusion) --}}
+                            @php
+                                $mQuizzes = $moduleQuizzes[$module->id] ?? collect();
+                            @endphp
+                            @if ($mQuizzes->isNotEmpty())
+                                <div class="mx-4 mt-2 mb-1 h-px bg-gray-100"></div>
+
+                                @foreach ($mQuizzes as $quiz)
+                                    @php
+                                        $isQuizActive = $activeQuiz && $activeQuiz->id === $quiz->id;
+                                        $questionCount = $quiz->questions->count();
+                                    @endphp
+                                    <div wire:key="quiz-{{ $quiz->id }}">
+                                        @if ($isLocked)
+                                            <div class="w-full flex items-start gap-3 px-4 py-2 pl-[50px] cursor-not-allowed">
+                                                <div class="relative z-10 mt-1 shrink-0 w-[14px] h-[14px] rounded-full border border-gray-200 bg-gray-50 flex items-center justify-center">
+                                                    <svg class="w-2 h-2 text-gray-300" fill="currentColor" viewBox="0 0 24 24">
+                                                        <path d="M17 11V7A5 5 0 007 7v4H5a1 1 0 00-1 1v9a1 1 0 001 1h14a1 1 0 001-1v-9a1 1 0 00-1-1h-2zm-3 6a2 2 0 11-4 0 2 2 0 014 0zm0-6H9V7a3 3 0 016 0v4z" />
+                                                    </svg>
+                                                </div>
+                                                <div class="flex-1 min-w-0">
+                                                    <p class="text-sm leading-snug font-medium text-gray-300">{{ $quiz->title }}</p>
+                                                    <p class="text-[11px] text-gray-300 mt-0.5">QUIZ · {{ $questionCount }} questions</p>
+                                                </div>
+                                            </div>
+                                        @else
+                                            <button wire:click="selectQuiz({{ $quiz->id }})"
+                                                class="w-full flex items-start gap-3 px-4 py-2 pl-[50px] text-left hover:bg-amber-50 transition-colors {{ $isQuizActive ? 'bg-amber-50' : '' }}">
+                                                <div class="relative z-10 mt-1 shrink-0 w-[14px] h-[14px] rounded-full border-2 flex items-center justify-center
+                                                    {{ $isQuizActive ? 'border-amber-500 bg-amber-500' : 'border-amber-300 bg-white' }}">
+                                                    @if ($isQuizActive)
+                                                        <div class="w-[5px] h-[5px] rounded-full bg-white"></div>
+                                                    @endif
+                                                </div>
+                                                <div class="flex-1 min-w-0">
+                                                    <p class="text-sm leading-snug {{ $isQuizActive ? 'font-semibold text-gray-900' : 'font-medium text-gray-700' }}">
+                                                        {{ $quiz->title }}
+                                                    </p>
+                                                    <p class="flex items-center gap-1 text-[11px] text-amber-500 font-medium mt-0.5">
+                                                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                                        </svg>
+                                                        QUIZ · {{ $questionCount }} {{ Str::plural('question', $questionCount) }}
+                                                    </p>
+                                                </div>
+                                            </button>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            @endif
+
+                        </div>
+                    @endif
+                </div>
+            @empty
+                <div class="flex flex-col items-center justify-center py-16 text-gray-400">
+                    <svg class="w-12 h-12 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z" />
+                    </svg>
+                    <p class="text-sm">No modules available yet.</p>
+                </div>
+            @endforelse
         </div>
+    </aside>
+
+    {{-- ===== MAIN CONTENT AREA ===== --}}
+    <div class="flex-1 flex flex-col overflow-hidden">
+        {{-- Dark Navigation Bar --}}
+        <div class="bg-[#334155] flex items-center px-5 py-2.5 shrink-0">
+            <a href="{{ route('my-courses') }}"
+                class="flex items-center gap-1.5 text-sm text-white hover:text-gray-300 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+                Go to Dashboard
+            </a>
+            <div class="flex-1 text-center">
+                <span class="text-white text-sm font-semibold">{{ $course->title }}</span>
+            </div>
+            <div class="w-36"></div>
+        </div>
+
+        {{-- Content Body --}}
+        <div class="flex-1 flex gap-3 p-3 overflow-hidden bg-gray-100">
+            <div
+                class="flex-1 bg-white rounded-lg flex flex-col overflow-hidden shadow-sm border border-gray-100 min-w-0">
+
+                @if ($showingIntroVideo)
+                    {{-- Intro Video Header --}}
+                    <div class="flex items-center gap-2 px-4 py-3 border-b border-gray-100 shrink-0">
+                        <span class="flex-1 font-semibold text-gray-900 text-sm truncate">How to use this course</span>
+                    </div>
+
+                    {{-- Intro Video Content --}}
+                    <div class="flex-1 overflow-y-auto">
+                        @php
+                            $introUrl = $course->intro_video;
+                            $introEmbedUrl = null;
+                            $isIntroDirectVideo = false;
+
+                            if (
+                                preg_match('/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]+)/', $introUrl, $m)
+                            ) {
+                                $introEmbedUrl = 'https://www.youtube.com/embed/' . $m[1] . '?rel=0&modestbranding=1';
+                            } elseif (preg_match('/vimeo\.com\/(\d+)/', $introUrl, $m)) {
+                                $introEmbedUrl = 'https://player.vimeo.com/video/' . $m[1];
+                            } else {
+                                $isIntroDirectVideo = true;
+                            }
+                        @endphp
+
+                        @if ($introEmbedUrl)
+                            <div class="relative w-full bg-black" style="padding-top: 56.25%;">
+                                <iframe src="{{ $introEmbedUrl }}" class="absolute inset-0 w-full h-full"
+                                    frameborder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowfullscreen></iframe>
+                            </div>
+                        @elseif ($isIntroDirectVideo)
+                            <video src="{{ asset('storage/' . $introUrl) }}" controls
+                                class="w-full bg-black"></video>
+                        @endif
+                    </div>
+                @elseif ($activeQuiz)
+                    @php
+                        $quizQuestions = $activeQuiz->questions->sortBy('order')->values();
+                        $questionsJson = $quizQuestions->map(fn($q) => [
+                            'id'             => $q->id,
+                            'question'       => $q->question,
+                            'option_a'       => $q->option_a,
+                            'option_b'       => $q->option_b,
+                            'option_c'       => $q->option_c,
+                            'option_d'       => $q->option_d,
+                            'correct_option' => $q->correct_option,
+                            'explanation'    => $q->explanation,
+                            'points'         => $q->points ?? 1,
+                        ])->values()->toJson();
+                    @endphp
+
+                    {{-- Quiz Header --}}
+                    <div class="flex items-center gap-2 px-4 py-3 border-b border-gray-100 shrink-0">
+                        <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                        <span class="flex-1 font-semibold text-gray-900 text-sm truncate">{{ $activeQuiz->title }}</span>
+                        <span class="text-[10px] font-semibold text-amber-600 bg-amber-50 border border-amber-200 rounded px-2 py-0.5 shrink-0 uppercase tracking-wide">Quiz</span>
+                    </div>
+
+                    {{-- Inline Quiz Player --}}
+                    <div class="flex-1 overflow-y-auto"
+                         wire:key="quiz-player-{{ $activeQuiz->id }}"
+                         x-data="{
+                            stage: 'intro',
+                            questions: {{ $questionsJson }},
+                            passingScore: {{ $activeQuiz->passing_score }},
+                            answers: {},
+                            results: [],
+                            score: 0,
+                            totalPoints: 0,
+                            earnedPoints: 0,
+                            passed: false,
+                            get allAnswered() {
+                                return this.questions.length > 0 && this.questions.every(q => this.answers[q.id] !== undefined);
+                            },
+                            optionLabel(key) {
+                                return { option_a: 'A', option_b: 'B', option_c: 'C', option_d: 'D' }[key] ?? key;
+                            },
+                            submit() {
+                                this.results = this.questions.map(q => {
+                                    const chosen = this.answers[q.id];
+                                    const correct = chosen === q.correct_option;
+                                    return { ...q, chosen, correct };
+                                });
+                                this.totalPoints  = this.questions.reduce((s, q) => s + (q.points ?? 1), 0);
+                                this.earnedPoints = this.results.filter(r => r.correct).reduce((s, r) => s + (r.points ?? 1), 0);
+                                this.score = this.totalPoints > 0 ? Math.round((this.earnedPoints / this.totalPoints) * 100) : 0;
+                                this.passed = this.score >= this.passingScore;
+                                this.stage = 'results';
+                            },
+                            retry() {
+                                this.answers = {};
+                                this.results = [];
+                                this.stage = 'taking';
+                            }
+                         }">
+
+                        {{-- ── INTRO STAGE ── --}}
+                        <div x-show="stage === 'intro'" class="max-w-2xl mx-auto px-6 py-10 flex flex-col items-center text-center gap-6">
+                            <div class="w-20 h-20 rounded-2xl bg-amber-50 border-2 border-amber-200 flex items-center justify-center">
+                                <svg class="w-10 h-10 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-1">{{ $activeQuiz->module?->title }}</p>
+                                <h2 class="text-xl font-bold text-gray-900">{{ $activeQuiz->title }}</h2>
+                                @if ($activeQuiz->description)
+                                    <p class="mt-2 text-sm text-gray-500 leading-relaxed">{{ $activeQuiz->description }}</p>
+                                @endif
+                            </div>
+                            <div class="w-full grid grid-cols-3 gap-3">
+                                <div class="bg-gray-50 border border-gray-100 rounded-xl p-4">
+                                    <p class="text-2xl font-bold text-gray-900">{{ $quizQuestions->count() }}</p>
+                                    <p class="text-xs text-gray-500 mt-0.5">Questions</p>
+                                </div>
+                                <div class="bg-gray-50 border border-gray-100 rounded-xl p-4">
+                                    <p class="text-2xl font-bold text-gray-900">{{ $activeQuiz->passing_score }}%</p>
+                                    <p class="text-xs text-gray-500 mt-0.5">Pass Score</p>
+                                </div>
+                                <div class="bg-gray-50 border border-gray-100 rounded-xl p-4">
+                                    <p class="text-2xl font-bold text-gray-900">{{ $activeQuiz->time_limit ? $activeQuiz->time_limit . 'm' : '∞' }}</p>
+                                    <p class="text-xs text-gray-500 mt-0.5">Time Limit</p>
+                                </div>
+                            </div>
+                            @if ($activeQuiz->max_attempts > 0)
+                                <p class="text-xs text-gray-400">Max {{ $activeQuiz->max_attempts }} {{ Str::plural('attempt', $activeQuiz->max_attempts) }}</p>
+                            @endif
+                            <button @click="stage = 'taking'"
+                                class="bg-gray-900 text-white text-sm font-bold uppercase tracking-wide px-10 py-3 rounded-lg hover:bg-gray-800 transition-colors">
+                                Start Quiz
+                            </button>
+                        </div>
+
+                        {{-- ── TAKING STAGE ── --}}
+                        <div x-show="stage === 'taking'" class="max-w-2xl mx-auto px-6 py-8 space-y-6">
+                            <template x-for="(q, idx) in questions" :key="q.id">
+                                <div class="border border-gray-200 rounded-xl overflow-hidden">
+                                    {{-- Question header --}}
+                                    <div class="bg-gray-50 px-5 py-3 border-b border-gray-200 flex items-center gap-3">
+                                        <span class="shrink-0 w-6 h-6 rounded-full bg-gray-900 text-white text-xs font-bold flex items-center justify-center"
+                                              x-text="idx + 1"></span>
+                                        <p class="text-sm font-semibold text-gray-900 leading-snug" x-text="q.question"></p>
+                                    </div>
+                                    {{-- Options --}}
+                                    <div class="divide-y divide-gray-100">
+                                        <template x-for="opt in ['option_a','option_b','option_c','option_d']" :key="opt">
+                                            <label x-show="q[opt]"
+                                                :class="answers[q.id] === opt ? 'bg-amber-50 border-l-2 border-amber-400' : 'hover:bg-gray-50'"
+                                                class="flex items-center gap-3 px-5 py-3 cursor-pointer transition-colors">
+                                                <input type="radio"
+                                                    :name="'q_' + q.id"
+                                                    :value="opt"
+                                                    x-model="answers[q.id]"
+                                                    class="accent-gray-900 shrink-0" />
+                                                <span class="w-5 h-5 shrink-0 rounded-full border border-gray-300 text-xs font-bold text-gray-600 flex items-center justify-center"
+                                                      x-text="optionLabel(opt)"></span>
+                                                <span class="text-sm text-gray-700" x-text="q[opt]"></span>
+                                            </label>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+
+                            {{-- Submit --}}
+                            <div class="pt-2 pb-8 flex justify-end">
+                                <button @click="submit()"
+                                    :disabled="!allAnswered"
+                                    :class="allAnswered ? 'bg-gray-900 hover:bg-gray-800 cursor-pointer' : 'bg-gray-300 cursor-not-allowed'"
+                                    class="text-white text-sm font-bold uppercase tracking-wide px-8 py-3 rounded-lg transition-colors">
+                                    Submit Answers
+                                </button>
+                            </div>
+                        </div>
+
+                        {{-- ── RESULTS STAGE ── --}}
+                        <div x-show="stage === 'results'" class="max-w-2xl mx-auto px-6 py-8 space-y-6">
+
+                            {{-- Score card --}}
+                            <div :class="passed ? 'bg-green-50 border-green-200' : 'bg-amber-50 border-amber-200'"
+                                class="border rounded-xl p-6 text-center">
+                                <p class="text-5xl font-extrabold"
+                                   :class="passed ? 'text-green-600' : 'text-amber-600'"
+                                   x-text="score + '%'"></p>
+                                <p class="mt-1 text-sm font-semibold"
+                                   :class="passed ? 'text-green-700' : 'text-amber-700'"
+                                   x-text="passed ? '🎉 Passed!' : 'Not passed — try again'"></p>
+                                <p class="mt-1 text-xs text-gray-500"
+                                   x-text="earnedPoints + ' / ' + totalPoints + ' points · pass score {{ $activeQuiz->passing_score }}%'"></p>
+                            </div>
+
+                            {{-- Per-question review --}}
+                            <template x-for="(r, idx) in results" :key="r.id">
+                                <div :class="r.correct ? 'border-green-200 bg-green-50/40' : 'border-red-200 bg-red-50/40'"
+                                    class="border rounded-xl overflow-hidden">
+                                    <div class="flex items-start gap-3 px-5 py-3 border-b"
+                                         :class="r.correct ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'">
+                                        <span :class="r.correct ? 'bg-green-600' : 'bg-red-500'"
+                                              class="shrink-0 mt-0.5 w-5 h-5 rounded-full text-white text-xs font-bold flex items-center justify-center"
+                                              x-text="idx + 1"></span>
+                                        <p class="text-sm font-semibold text-gray-900 leading-snug" x-text="r.question"></p>
+                                        <span :class="r.correct ? 'text-green-600' : 'text-red-500'" class="ml-auto shrink-0 text-lg font-bold"
+                                              x-text="r.correct ? '✓' : '✗'"></span>
+                                    </div>
+                                    <div class="px-5 py-3 space-y-1 text-sm">
+                                        <p>
+                                            <span class="text-gray-500">Your answer: </span>
+                                            <span :class="r.correct ? 'text-green-700 font-semibold' : 'text-red-600 font-semibold'"
+                                                  x-text="optionLabel(r.chosen) + '. ' + r[r.chosen]"></span>
+                                        </p>
+                                        <template x-if="!r.correct">
+                                            <p>
+                                                <span class="text-gray-500">Correct answer: </span>
+                                                <span class="text-green-700 font-semibold"
+                                                      x-text="optionLabel(r.correct_option) + '. ' + r[r.correct_option]"></span>
+                                            </p>
+                                        </template>
+                                        <template x-if="r.explanation">
+                                            <p class="text-gray-500 italic mt-1" x-text="'💡 ' + r.explanation"></p>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+
+                            {{-- Actions --}}
+                            <div class="pb-8 flex items-center justify-between gap-3">
+                                <button @click="retry()"
+                                    class="border border-gray-300 text-gray-700 text-sm font-semibold px-6 py-2.5 rounded-lg hover:bg-gray-50 transition-colors">
+                                    Retry Quiz
+                                </button>
+                                <button wire:click="completeModuleAndContinue({{ $activeQuiz->id }})"
+                                    class="flex items-center gap-2 bg-gray-900 text-white text-sm font-bold uppercase tracking-wide px-6 py-2.5 rounded-lg hover:bg-gray-800 transition-colors">
+                                    Mark as Completed
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                @elseif ($activeLesson)
+                    {{-- Player Lesson Header --}}
+                    <div class="flex items-center gap-2 px-4 py-3 border-b border-gray-100 shrink-0">
+                        <span
+                            class="flex-1 font-semibold text-gray-900 text-sm truncate">{{ $activeLesson->title }}</span>
+                        @if ($isCurrentLessonCompleted)
+                            <span
+                                class="flex items-center gap-1.5 text-[11px] font-semibold text-green-700 bg-green-50 border border-green-200 rounded px-2.5 py-1 shrink-0">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
+                                        d="M5 13l4 4L19 7" />
+                                </svg>
+                                Completed
+                            </span>
+                        @endif
+                        <button class="text-gray-400 hover:text-gray-600 transition-colors shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    {{-- Scrollable Content --}}
+                    <div class="flex-1 overflow-y-auto">
+
+                        {{-- Video Player --}}
+                        @php
+                            $videoUrl = $activeLesson->video_url;
+                            $embedUrl = null;
+                            $isDirectVideo = false;
+
+                            if ($videoUrl) {
+                                if (
+                                    preg_match(
+                                        '/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]+)/',
+                                        $videoUrl,
+                                        $m,
+                                    )
+                                ) {
+                                    $embedUrl = 'https://www.youtube.com/embed/' . $m[1] . '?rel=0&modestbranding=1';
+                                } elseif (preg_match('/vimeo\.com\/(\d+)/', $videoUrl, $m)) {
+                                    $embedUrl = 'https://player.vimeo.com/video/' . $m[1];
+                                } else {
+                                    $isDirectVideo = true;
+                                }
+                            }
+                        @endphp
+
+                        @if ($embedUrl)
+                            <div class="relative w-full bg-black" style="padding-top: 56.25%;">
+                                <iframe src="{{ $embedUrl }}" class="absolute inset-0 w-full h-full"
+                                    frameborder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowfullscreen></iframe>
+                            </div>
+                        @elseif($isDirectVideo)
+                            <video src="{{ asset('storage/' . $videoUrl) }}" controls class="w-full bg-black"></video>
+                        @endif
+
+                        {{-- Lesson Description --}}
+                        @if ($activeLesson->description)
+                            <div class="px-6 py-4 border-b border-gray-50">
+                                <p class="text-sm text-gray-600 leading-relaxed">{{ $activeLesson->description }}</p>
+                            </div>
+                        @endif
+
+                        {{-- Content Sections --}}
+                        @forelse($activeLessonContents as $content)
+                            @php
+                                $sectionLabel = match ($content->type) {
+                                    'lesson_overview' => 'Lesson Overview',
+                                    'learning_objective' => 'Learning Objectives',
+                                    'lecture_note' => 'Lecture Notes',
+                                    'practical_example' => 'Practical Example',
+                                    'learner_task' => 'Learner Task',
+                                    'key_takeaway' => 'Key Takeaways',
+                                    'quiz_question' => 'Quiz Questions',
+                                    'video_idea' => 'Video Idea',
+                                    'faq' => 'Frequently Asked Question',
+                                    'definition' => 'Definition',
+                                    default => ucwords(str_replace('_', ' ', $content->type)),
+                                };
+                            @endphp
+                            <div class="px-6 py-5 border-b border-gray-50">
+                                <h5
+                                    class="inline-block text-base font-bold text-gray-900 mb-3 pb-1 border-b-2 border-amber-400">
+                                    {{ $content->title ?: $sectionLabel }}
+                                </h5>
+                                <div
+                                    class="text-sm text-gray-700 leading-relaxed
+                                    [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5
+                                    [&_li]:mb-1 [&_strong]:text-gray-900">
+                                    {!! $content->content !!}
+                                </div>
+                            </div>
+                        @empty
+                            @if (!$activeLesson->description && !$videoUrl)
+                                <div class="px-6 py-8 text-center text-gray-400">
+                                    <p class="text-sm">No content available for this lesson yet.</p>
+                                </div>
+                            @endif
+                        @endforelse
+
+                        {{-- Lesson Notes PDF Flipbook --}}
+                        @if ($activeLesson->lesson_notes)
+                            <div class="px-6 py-5 border-b border-gray-50"
+                                wire:key="lesson-notes-{{ $activeLesson->id }}">
+                                <h5 class="inline-block text-base font-bold text-gray-900 mb-4 pb-1 border-b-2 border-amber-400">
+                                    Lesson Notes
+                                </h5>
+
+                                <div
+                                    x-data="pdfFlipbook('{{ asset('storage/' . $activeLesson->lesson_notes) }}')"
+                                    x-init="init()"
+                                    class="flex flex-col items-center gap-4 mt-3"
+                                >
+                                    {{-- Book wrapper with shadow --}}
+                                    <div class="relative w-full max-w-3xl mx-auto rounded-lg overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.15)] bg-white border border-gray-200"
+                                        style="min-height:200px;">
+                                        {{-- Page number badge --}}
+                                        <div class="absolute top-3 right-3 z-10 bg-gray-900/70 text-white text-xs font-semibold rounded-full px-2.5 py-0.5 select-none"
+                                            x-show="totalPages > 0">
+                                            <span x-text="currentPage"></span> / <span x-text="totalPages"></span>
+                                        </div>
+
+                                        {{-- Loading state --}}
+                                        <div x-show="totalPages === 0"
+                                            class="flex items-center justify-center py-20 text-gray-400 gap-3">
+                                            <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
+                                            </svg>
+                                            <span class="text-sm">Loading lesson notes…</span>
+                                        </div>
+
+                                        {{-- PDF Canvas --}}
+                                        <canvas x-ref="pdfCanvas"
+                                            x-show="totalPages > 0"
+                                            class="w-full block"
+                                            style="transform-origin: center;"></canvas>
+                                    </div>
+
+                                    {{-- Navigation controls --}}
+                                    <div x-show="totalPages > 0"
+                                        class="flex items-center gap-4">
+                                        <button @click="prevPage()"
+                                            :disabled="currentPage <= 1 || rendering"
+                                            class="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition-colors">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                                            </svg>
+                                            Previous
+                                        </button>
+
+                                        {{-- Page jump input --}}
+                                        <div class="flex items-center gap-1.5 text-sm text-gray-600">
+                                            <span>Page</span>
+                                            <input type="number"
+                                                :min="1" :max="totalPages"
+                                                :value="currentPage"
+                                                @change="let v = parseInt($event.target.value); if(v >= 1 && v <= totalPages){ let dir = v > currentPage ? 'forward' : 'backward'; flipTo(v, dir); }"
+                                                class="w-12 text-center border border-gray-300 rounded px-1 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-amber-400" />
+                                            <span>of <span x-text="totalPages"></span></span>
+                                        </div>
+
+                                        <button @click="nextPage()"
+                                            :disabled="currentPage >= totalPages || rendering"
+                                            class="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition-colors">
+                                            Next
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+
+                                    {{-- Download link --}}
+                                    <a href="{{ asset('storage/' . $activeLesson->lesson_notes) }}"
+                                        download
+                                        class="flex items-center gap-1.5 text-sm text-amber-600 hover:text-amber-700 font-medium transition-colors">
+                                        <i class="fa-regular fa-download"></i>
+                                        Download Lesson Notes
+                                    </a>
+                                </div>
+                            </div>
+                        @endif
+
+
+
+                    </div>
+
+                    {{-- Fixed bottom navigation --}}
+                    <div class="shrink-0 border-t border-gray-200 bg-white px-5 py-3 flex items-center justify-between">
+                        @if ($isCurrentLessonCompleted)
+                            <button wire:click="markCurrentLessonIncomplete"
+                                class="text-xs font-semibold border border-gray-300 rounded px-4 py-2 text-gray-600 hover:bg-gray-50 hover:border-gray-400 transition-colors tracking-wide">
+                                Mark Incomplete
+                            </button>
+                            <button wire:click="nextLesson"
+                                class="flex items-center gap-2 bg-gray-900 text-white text-xs font-bold uppercase tracking-wide px-5 py-2.5 rounded hover:bg-gray-800 transition-colors">
+                                Continue
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                </svg>
+                            </button>
+                        @else
+                            <span class="text-xs text-gray-400">Complete this lesson to unlock the next module</span>
+                            <button wire:click="completeAndContinue"
+                                class="flex items-center gap-2 bg-gray-900 text-white text-xs font-bold uppercase tracking-wide px-5 py-2.5 rounded hover:bg-gray-800 transition-colors">
+                                Complete &amp; Continue
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                </svg>
+                            </button>
+                        @endif
+                    </div>
+
+                @else
+                    <div class="flex-1 flex flex-col items-center justify-center text-gray-400 p-10">
+                        <svg class="w-14 h-14 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                        <p class="text-sm text-center">Select a lesson from the sidebar to begin learning.</p>
+                    </div>
+                @endif
+
+            </div>
+        </div>
+
     </div>
 </div>

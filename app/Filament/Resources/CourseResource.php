@@ -6,7 +6,6 @@ use App\Filament\Resources\CourseResource\Pages;
 use App\Filament\Resources\CourseResource\RelationManagers;
 use App\Filament\Resources\CourseResource\RelationManagers\CertificatesRelationManager;
 use App\Filament\Resources\CourseResource\RelationManagers\EnrollmentsRelationManager;
-use App\Filament\Resources\CourseResource\RelationManagers\MaterialsRelationManager;
 use App\Filament\Resources\CourseResource\RelationManagers\ModulesRelationManager;
 use App\Filament\Resources\CourseResource\RelationManagers\PaymentsRelationManager;
 use App\Models\Course;
@@ -143,6 +142,26 @@ class CourseResource extends Resource
                             ->helperText('Mark as free to allow access without payment'),
                     ])
                     ->columns(4),
+
+                Forms\Components\Section::make('Course Media')
+                    ->schema([
+                        Forms\Components\FileUpload::make('intro_video')
+                            ->label('Course Introduction Video')
+                            ->acceptedFileTypes(['video/mp4', 'video/mpeg', 'video/quicktime', 'video/x-msvideo', 'video/webm'])
+                            ->directory('courses/videos')
+                            ->maxSize(512000)
+                            ->helperText('Upload an intro video for this course (MP4, MOV, AVI, WebM — max 500MB)')
+                            ->columnSpanFull(),
+                        Forms\Components\FileUpload::make('course_pdf')
+                            ->label('Course Lesson PDF')
+                            ->acceptedFileTypes(['application/pdf'])
+                            ->directory('courses/pdfs')
+                            ->maxSize(20480)
+                            ->downloadable()
+                            ->helperText('Upload a PDF containing the full course lessons (max 20MB)')
+                            ->columnSpanFull(),
+                    ])
+                    ->columns(1),
 
                 Forms\Components\Section::make('Course Details')
                     ->schema([
@@ -447,7 +466,6 @@ class CourseResource extends Resource
         return [
             ModulesRelationManager::class,
             EnrollmentsRelationManager::class,
-            MaterialsRelationManager::class,
             CertificatesRelationManager::class,
             PaymentsRelationManager::class,
         ];

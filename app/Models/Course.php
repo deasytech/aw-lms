@@ -34,6 +34,8 @@ class Course extends Model
         'international_certificate',
         'has_curriculum',
         'curriculum',
+        'intro_video',
+        'course_pdf',
     ];
 
     protected $casts = [
@@ -49,6 +51,8 @@ class Course extends Model
         'international_certificate' => 'boolean',
         'has_curriculum' => 'boolean',
         'curriculum' => 'string',
+        'intro_video' => 'string',
+        'course_pdf' => 'string',
     ];
 
     protected const CURRENCY_SYMBOLS = [
@@ -58,17 +62,12 @@ class Course extends Model
 
     public function modules()
     {
-        return $this->hasMany(CourseModule::class);
+        return $this->hasMany(CourseModule::class)->orderBy('order');
     }
 
     public function enrollments()
     {
         return $this->hasMany(Enrollment::class);
-    }
-
-    public function materials()
-    {
-        return $this->hasMany(Material::class);
     }
 
     public function payments()

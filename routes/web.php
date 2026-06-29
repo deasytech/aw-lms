@@ -55,10 +55,6 @@ Route::get('my-invoices', \App\Livewire\MyInvoices::class)
     ->middleware(['auth', 'verified'])
     ->name('my-invoices');
 
-Route::get('my-quizzes', \App\Livewire\MyQuizzes::class)
-    ->middleware(['auth', 'verified'])
-    ->name('my-quizzes');
-
 Route::get('my-certificates', \App\Livewire\MyCertificates::class)
     ->middleware(['auth', 'verified'])
     ->name('my-certificates');

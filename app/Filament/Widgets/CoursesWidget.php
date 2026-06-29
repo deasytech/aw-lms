@@ -5,7 +5,6 @@ namespace App\Filament\Widgets;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Lesson;
-use App\Models\Material;
 use Carbon\Carbon;
 use Filament\Widgets\Concerns\InteractsWithPageFilters;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
@@ -27,13 +26,11 @@ class CoursesWidget extends BaseWidget
 
     $coursesQuery = Course::query();
     $lessonsQuery = Lesson::query();
-    $materialsQuery = Material::query();
     $enrollmentsQuery = Enrollment::query();
 
     if ($fromDate) {
       $coursesQuery->where('created_at', '>=', $fromDate);
       $lessonsQuery->where('created_at', '>=', $fromDate);
-      $materialsQuery->where('created_at', '>=', $fromDate);
       $enrollmentsQuery->where('created_at', '>=', $fromDate);
     }
 
@@ -51,13 +48,6 @@ class CoursesWidget extends BaseWidget
         ->color('info')
         ->url(route('filament.admin.resources.lessons.index'))
         ->chart($this->monthlyTrend(Lesson::class)),
-
-      Stat::make('Materials', $materialsQuery->count())
-        ->description($period === 'month' ? 'Materials uploaded this month' : 'Uploaded learning resources')
-        ->icon('heroicon-o-paper-clip')
-        ->color('warning')
-        ->url(route('filament.admin.resources.materials.index'))
-        ->chart($this->monthlyTrend(Material::class)),
 
       Stat::make('Enrollments', $enrollmentsQuery->count())
         ->description($period === 'month' ? 'Enrollments this month' : 'Active student enrollments')

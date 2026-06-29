@@ -6,11 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Quiz extends Model
 {
-    protected $fillable = ['lesson_id', 'title', 'description', 'passing_score', 'time_limit', 'max_attempts', 'is_active'];
+    protected $fillable = ['course_module_id', 'title', 'description', 'passing_score', 'time_limit', 'max_attempts', 'is_active'];
 
-    public function lesson()
+    public function module()
     {
-        return $this->belongsTo(Lesson::class);
+        return $this->belongsTo(CourseModule::class, 'course_module_id');
     }
 
     public function questions()

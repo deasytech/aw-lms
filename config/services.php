@@ -42,4 +42,10 @@ return [
         'callback_url' => env('PAYSTACK_CALLBACK_URL', '/payment/callback'),
     ],
 
+    'twilio' => [
+        'account_sid' => env('TWILIO_ACCOUNT_SID'),
+        'auth_token' => env('TWILIO_AUTH_TOKEN'),
+        'from' => env('TWILIO_FROM'),
+    ],
+
 ];

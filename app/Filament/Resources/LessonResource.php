@@ -23,7 +23,7 @@ class LessonResource extends Resource
 
     protected static ?string $navigationGroup = 'Course Management';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $recordTitleAttribute = 'title';
 
@@ -50,26 +50,29 @@ class LessonResource extends Resource
                     ])
                     ->columns(2),
 
-                Forms\Components\Section::make('Media & Content')
+                Forms\Components\Section::make('Lesson Video')
                     ->schema([
-                        Forms\Components\TextInput::make('video_url')
-                            ->required()
-                            ->maxLength(255)
-                            ->url()
-                            ->placeholder('https://youtube.com/watch?v=...')
-                            ->helperText('Video URL for the lesson'),
-                        Forms\Components\FileUpload::make('thumbnail')
-                            ->image()
-                            ->directory('lessons/thumbnails')
-                            ->maxSize(1024)
-                            ->helperText('Lesson thumbnail (max 1MB)'),
-                        Forms\Components\TextInput::make('duration')
-                            ->numeric()
-                            ->suffix('minutes')
-                            ->minValue(0)
-                            ->helperText('Estimated lesson duration'),
+                        Forms\Components\FileUpload::make('video_url')
+                            ->label('Video File')
+                            ->acceptedFileTypes(['video/mp4', 'video/mpeg', 'video/quicktime', 'video/x-msvideo', 'video/webm'])
+                            ->directory('lessons/videos')
+                            ->maxSize(512000)
+                            ->helperText('Accepted formats: MP4, MOV, AVI, WebM — max 500MB')
+                            ->columnSpanFull(),
                     ])
-                    ->columns(3),
+                    ->columns(1),
+
+                Forms\Components\Section::make('Lesson Notes')
+                    ->schema([
+                        Forms\Components\FileUpload::make('lesson_notes')
+                            ->label('Lesson Notes (PDF)')
+                            ->acceptedFileTypes(['application/pdf'])
+                            ->directory('lessons/notes')
+                            ->maxSize(20480)
+                            ->helperText('Upload lesson notes as a PDF file (max 20MB)')
+                            ->columnSpanFull(),
+                    ])
+                    ->columns(1),
 
                 Forms\Components\Section::make('Settings')
                     ->schema([
@@ -91,9 +94,6 @@ class LessonResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\ImageColumn::make('thumbnail')
-                    ->circular()
-                    ->size(40),
                 Tables\Columns\TextColumn::make('title')
                     ->searchable()
                     ->sortable()
@@ -104,11 +104,14 @@ class LessonResource extends Resource
                     ->searchable()
                     ->sortable()
                     ->description(fn($record) => $record->module->course->title),
-                Tables\Columns\TextColumn::make('duration')
-                    ->numeric()
-                    ->sortable()
-                    ->suffix(' min')
-                    ->toggleable(),
+                Tables\Columns\IconColumn::make('video_url')
+                    ->label('Video')
+                    ->boolean()
+                    ->getStateUsing(fn($record) => filled($record->video_url))
+                    ->trueIcon('heroicon-o-video-camera')
+                    ->falseIcon('heroicon-o-video-camera-slash')
+                    ->trueColor('success')
+                    ->falseColor('gray'),
                 Tables\Columns\TextColumn::make('order')
                     ->numeric()
                     ->sortable()

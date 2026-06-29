@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Lesson extends Model
 {
-    protected $fillable = ['course_module_id', 'title', 'video_url', 'duration', 'order', 'thumbnail', 'is_free', 'description'];
+    protected $fillable = ['course_module_id', 'title', 'video_url', 'duration', 'order', 'thumbnail', 'is_free', 'description', 'lesson_notes'];
 
     public function module()
     {
@@ -29,16 +29,6 @@ class Lesson extends Model
     public function courseThroughModule()
     {
         return $this->module->course();
-    }
-
-    public function quizzes()
-    {
-        return $this->hasMany(Quiz::class);
-    }
-
-    public function materials()
-    {
-        return $this->hasMany(Material::class);
     }
 
     /**

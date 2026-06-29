@@ -417,12 +417,14 @@
                         </div>
 
                     </div>
-                    <h4 class="course-details__title">About Course</h4>
-                    <div class="course-details-content-section">
-                        <div class="course-details-content-description">
-                            {!! $course->description ?? 'No description available.' !!}
+                    {{-- <h4 class="course-details__title">About Course</h4> --}}
+                    @if ($course->description)
+                        <div class="course-details-content-section">
+                            <div class="course-details-content-description">
+                                {!! $course->description !!}
+                            </div>
                         </div>
-                    </div>
+                    @endif
 
                     @if (filled($course->content))
                         <h4 class="course-details__title">Course Content</h4>
