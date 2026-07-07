@@ -342,6 +342,77 @@
                                 class="w-full bg-black"></video>
                         @endif
                     </div>
+                @elseif ($showingCompletion)
+                    {{-- Course Completion / Certificate --}}
+                    <div class="flex-1 overflow-y-auto">
+                        <div class="max-w-2xl mx-auto px-6 py-12 flex flex-col items-center text-center gap-6">
+                            <div
+                                class="w-20 h-20 rounded-2xl bg-green-50 border-2 border-green-200 flex items-center justify-center">
+                                <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                        d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl font-bold text-gray-900">Congratulations!</h2>
+                                <p class="mt-2 text-sm text-gray-500 leading-relaxed">
+                                    You've completed <span class="font-semibold text-gray-700">{{ $course->title }}</span>.
+                                    @if ($certificate)
+                                        Your certificate is ready below.
+                                    @else
+                                        Your certificate is being generated — refresh in a moment if it doesn't appear.
+                                    @endif
+                                </p>
+                            </div>
+
+                            @if ($certificate)
+                                {{-- Certificate Preview --}}
+                                <div class="w-full rounded-lg bg-gradient-to-br from-[#fff9e6] via-white to-[#fff9e6] p-6 text-center"
+                                    style="border: 12px solid #ffbb10;">
+                                    <div class="border-2 border-[#525155] p-6">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-12 w-12 text-[#ffbb10]"
+                                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                                        </svg>
+                                        <p class="mt-3 text-xs font-bold uppercase tracking-widest text-[#525155]">
+                                            {{ $certificate->certificate_type }}</p>
+                                        <h3 class="mt-2 text-xl font-bold text-[#525155]">{{ $certificate->user->name }}</h3>
+                                        <p class="mt-1 text-sm text-[#525155]">has successfully completed</p>
+                                        <h4 class="mt-2 text-lg font-bold text-[#ffbb10]">{{ $course->title }}</h4>
+                                        <div class="mt-4">
+                                            <p class="text-xs text-[#525155]">Issued on
+                                                {{ $certificate->issued_at->format('F d, Y') }}</p>
+                                            <p class="text-[11px] text-[#525155]/70 mt-1">Certificate ID:
+                                                {{ $certificate->certificate_code }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row items-center gap-3">
+                                    <a href="{{ route('certificates.download', $certificate->certificate_code) }}"
+                                        target="_blank"
+                                        class="flex items-center gap-2 bg-gray-900 text-white text-sm font-bold uppercase tracking-wide px-6 py-2.5 rounded-lg hover:bg-gray-800 transition-colors">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+                                        </svg>
+                                        Download Certificate
+                                    </a>
+                                    <a href="{{ route('my-certificates') }}"
+                                        class="text-sm font-semibold text-gray-600 hover:text-gray-900 transition-colors">
+                                        View All My Certificates
+                                    </a>
+                                </div>
+                            @endif
+
+                            <a href="{{ route('my-courses') }}"
+                                class="mt-2 text-sm font-semibold text-gray-500 hover:text-gray-700 transition-colors">
+                                Back to Dashboard
+                            </a>
+                        </div>
+                    </div>
                 @elseif ($activeQuiz)
                     @php
                         $quizQuestions = $activeQuiz->questions->sortBy('order')->values();
@@ -572,14 +643,20 @@
                                                     'text-red-600 font-semibold'"
                                                 x-text="optionLabel(r.chosen) + '. ' + r[r.chosen]"></span>
                                         </p>
-                                        <template x-if="!r.correct">
+                                        <template x-if="!r.correct && $wire.quizAttemptCount >= 3">
                                             <p>
                                                 <span class="text-gray-500">Correct answer: </span>
                                                 <span class="text-green-700 font-semibold"
                                                     x-text="optionLabel(r.correct_option) + '. ' + r[r.correct_option]"></span>
                                             </p>
                                         </template>
-                                        <template x-if="r.explanation">
+                                        <template x-if="!r.correct && $wire.quizAttemptCount < 3">
+                                            <p class="text-xs text-amber-600 font-medium">
+                                                Correct answer unlocks after 3 attempts
+                                                (<span x-text="$wire.quizAttemptCount"></span>/3 used)
+                                            </p>
+                                        </template>
+                                        <template x-if="r.explanation && (r.correct || $wire.quizAttemptCount >= 3)">
                                             <p class="text-gray-500 italic mt-1" x-text="'💡 ' + r.explanation"></p>
                                         </template>
                                     </div>

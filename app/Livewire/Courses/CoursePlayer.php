@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Courses;
 
+use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Lesson;
@@ -21,6 +22,7 @@ class CoursePlayer extends Component
     public $activeQuiz = null;
     public $enrollment;
     public bool $showingIntroVideo = false;
+    public bool $showingCompletion = false;
     public array $expandedModules = [];
     public string $searchQuery = '';
 
@@ -48,6 +50,16 @@ class CoursePlayer extends Component
         }
 
         $this->modules = $this->loadModules();
+
+        // If the course is already complete and no specific lesson was requested,
+        // land back on the completion/certificate screen instead of the last lesson.
+        if (!$lessonId && $this->enrollment->progress >= 100) {
+            // Self-heals enrollments that reached 100% without ever getting
+            // a certificate issued (see Enrollment::completeIfEligible()).
+            $this->enrollment->completeIfEligible();
+            $this->showingCompletion = true;
+            return;
+        }
 
         if ($lessonId) {
             $lesson = Lesson::findOrFail($lessonId);
@@ -91,6 +103,7 @@ class CoursePlayer extends Component
     public function selectIntroVideo(): void
     {
         $this->showingIntroVideo = true;
+        $this->showingCompletion = false;
         $this->activeLesson = null;
         $this->activeQuiz = null;
         $this->activeLessonContents = [];
@@ -133,6 +146,7 @@ class CoursePlayer extends Component
         }
 
         $this->showingIntroVideo = false;
+        $this->showingCompletion = false;
         $this->activeQuiz = null;
         $this->expandedModules[$lesson->course_module_id] = true;
         $this->loadLesson($lesson);
@@ -145,6 +159,7 @@ class CoursePlayer extends Component
             foreach ($module->quizzes as $quiz) {
                 if ($quiz->id == $quizId) {
                     $this->showingIntroVideo = false;
+                    $this->showingCompletion = false;
                     $this->activeLesson = null;
                     $this->activeLessonContents = [];
                     $this->activeLessonQuizzes = [];
@@ -258,6 +273,12 @@ class CoursePlayer extends Component
             if ($firstLesson) {
                 $this->loadLesson($firstLesson);
             }
+        } else {
+            // That was the last module — show the course completion screen
+            $this->activeQuiz = null;
+            $this->activeLesson = null;
+            $this->showingIntroVideo = false;
+            $this->showingCompletion = true;
         }
     }
 
@@ -351,17 +372,26 @@ class CoursePlayer extends Component
                 $this->expandedModules[$next->course_module_id] = true;
                 $this->loadLesson($next);
             }
+        } elseif ($currentIndex !== false) {
+            // That was the last lesson in the course and there was no quiz to route to
+            $this->activeLesson = null;
+            $this->showingCompletion = true;
         }
     }
 
     private function recalculateProgress(array $completedLessonIds): void
     {
         $totalLessons = $this->modules->sum(fn($m) => $m->lessons->count());
-        $progress = min(round((count($completedLessonIds) / max($totalLessons, 1)) * 100), 100);
+        $progress = min((int) round((count($completedLessonIds) / max($totalLessons, 1)) * 100), 100);
 
-        if ($progress !== (int) $this->enrollment->progress) {
+        if ($progress !== $this->enrollment->progress) {
             $this->enrollment->update(['progress' => $progress]);
         }
+
+        // Explicit call: update() above is a no-op (and fires no event) when
+        // progress was already 100, which would otherwise leave a completed
+        // enrollment stuck without a certificate.
+        $this->enrollment->completeIfEligible();
     }
 
     public function isModuleLocked($module): bool
@@ -386,6 +416,13 @@ class CoursePlayer extends Component
         $completedLessonIds = $this->enrollment->completed_lessons ?? [];
         $lockedModules = $this->lockedModules();
 
+        $certificate = null;
+        if ($this->showingCompletion) {
+            $certificate = Certificate::where('user_id', $this->enrollment->user_id)
+                ->where('course_id', $this->course->id)
+                ->first();
+        }
+
         return view('livewire.courses.course-player', [
             'filteredModules' => $this->filteredModules(),
             'moduleCompletions' => $this->moduleCompletions($completedLessonIds),
@@ -395,6 +432,7 @@ class CoursePlayer extends Component
             'isCurrentLessonCompleted' => $this->activeLesson
                 ? in_array($this->activeLesson->id, $completedLessonIds)
                 : false,
+            'certificate' => $certificate,
         ]);
     }
 
