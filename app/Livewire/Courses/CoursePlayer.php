@@ -5,6 +5,7 @@ namespace App\Livewire\Courses;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Lesson;
+use App\Models\QuizAttempt;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -22,6 +23,11 @@ class CoursePlayer extends Component
     public bool $showingIntroVideo = false;
     public array $expandedModules = [];
     public string $searchQuery = '';
+
+    // Quiz attempt tracking
+    public bool $quizPassed = false;
+    public ?int $quizBestScore = null;
+    public int $quizAttemptCount = 0;
 
     public function mount($slug, $lessonId = null)
     {
@@ -141,17 +147,79 @@ class CoursePlayer extends Component
                     $this->showingIntroVideo = false;
                     $this->activeLesson = null;
                     $this->activeLessonContents = [];
-                                $this->activeLessonQuizzes = [];
+                    $this->activeLessonQuizzes = [];
                     $this->expandedModules[$module->id] = true;
                     $this->activeQuiz = $quiz->load('questions', 'module');
+                    $this->loadQuizAttemptData($quizId);
                     return;
                 }
             }
         }
     }
 
+    private function loadQuizAttemptData(int $quizId): void
+    {
+        $attempts = QuizAttempt::where('quiz_id', $quizId)
+            ->where('enrollment_id', $this->enrollment->id)
+            ->orderByDesc('score')
+            ->get();
+
+        $this->quizAttemptCount = $attempts->count();
+        $this->quizPassed       = $attempts->contains('passed', true);
+        $this->quizBestScore    = $attempts->isNotEmpty() ? $attempts->max('score') : null;
+    }
+
+    public function saveQuizAttempt(array $answers): void
+    {
+        if (!$this->activeQuiz) return;
+
+        // Re-derive score server-side using DB data — never trust client-sent values
+        $questions   = $this->activeQuiz->questions;
+        $totalPoints = 0;
+        $earnedPoints = 0;
+
+        foreach ($questions as $question) {
+            $pts          = $question->points ?? 1;
+            $totalPoints += $pts;
+            $submitted    = $answers[(string) $question->id] ?? null;
+            if ($submitted === $question->correct_option) {
+                $earnedPoints += $pts;
+            }
+        }
+
+        $score  = $totalPoints > 0 ? (int) round(($earnedPoints / $totalPoints) * 100) : 0;
+        $passed = $score >= $this->activeQuiz->passing_score;
+
+        $nextAttemptNumber = QuizAttempt::where('quiz_id', $this->activeQuiz->id)
+            ->where('enrollment_id', $this->enrollment->id)
+            ->count() + 1;
+
+        QuizAttempt::create([
+            'user_id'        => Auth::id(),
+            'quiz_id'        => $this->activeQuiz->id,
+            'enrollment_id'  => $this->enrollment->id,
+            'attempt_number' => $nextAttemptNumber,
+            'score'          => $score,
+            'earned_points'  => $earnedPoints,
+            'total_points'   => $totalPoints,
+            'passed'         => $passed,
+            'answers'        => $answers,
+            'completed_at'   => now(),
+        ]);
+
+        $this->loadQuizAttemptData($this->activeQuiz->id);
+    }
+
     public function completeModuleAndContinue($quizId)
     {
+        // Require a passing attempt before marking complete
+        $hasPassed = QuizAttempt::where('quiz_id', $quizId)
+            ->where('enrollment_id', $this->enrollment->id)
+            ->where('passed', true)
+            ->exists();
+
+        if (!$hasPassed) return;
+
         // Find the module that owns this quiz
         $targetModule = null;
         foreach ($this->modules as $module) {

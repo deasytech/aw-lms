@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Lesson extends Model
 {
-    protected $fillable = ['course_module_id', 'title', 'video_url', 'duration', 'order', 'thumbnail', 'is_free', 'description', 'lesson_notes'];
+    protected $fillable = ['course_module_id', 'title', 'video_url', 'duration', 'order', 'thumbnail', 'is_free', 'description', 'lesson_notes', 'slideshow'];
 
     public function module()
     {

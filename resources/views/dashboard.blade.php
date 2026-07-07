@@ -303,20 +303,6 @@
             <div class="rounded-xl bg-gradient-to-br from-[#525155] to-[#525155] p-5 text-white">
                 <h2 class="text-lg font-semibold">Quick Actions</h2>
                 <div class="mt-4 space-y-2">
-                    <a href="{{ route('my-quizzes') }}"
-                        class="flex items-center gap-3 rounded-lg bg-white/10 p-3 transition-colors hover:bg-white/20">
-                        <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/20">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                                viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium">Take a Quiz</p>
-                            <p class="text-xs text-white/70">Test your knowledge</p>
-                        </div>
-                    </a>
                     <a href="{{ route('my-invoices') }}"
                         class="flex items-center gap-3 rounded-lg bg-white/10 p-3 transition-colors hover:bg-white/20">
                         <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/20">

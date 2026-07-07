@@ -33,13 +33,6 @@ class CourseModuleDetailsResource extends Resource
       ->schema([
         Forms\Components\Section::make('Course Module Detail Information')
           ->schema([
-            Forms\Components\Select::make('course_module_id')
-              ->relationship('courseModule', 'title')
-              ->searchable()
-              ->preload()
-              ->required()
-              ->helperText('Select the course module this detail belongs to'),
-
             Forms\Components\TextInput::make('title')
               ->nullable()
               ->maxLength(255),
@@ -68,12 +61,6 @@ class CourseModuleDetailsResource extends Resource
   {
     return $table
       ->columns([
-        Tables\Columns\TextColumn::make('courseModule.title')
-          ->label('Module')
-          ->searchable()
-          ->sortable()
-          ->weight('medium'),
-
         Tables\Columns\ImageColumn::make('image')
           ->label('Image')
           ->disk('public')
@@ -99,10 +86,6 @@ class CourseModuleDetailsResource extends Resource
           ->toggleable(isToggledHiddenByDefault: true),
       ])
       ->filters([
-        Tables\Filters\SelectFilter::make('course_module')
-          ->relationship('courseModule', 'title')
-          ->searchable()
-          ->preload(),
         Tables\Filters\TernaryFilter::make('is_active')
           ->label('Active'),
       ])

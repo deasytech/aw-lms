@@ -72,13 +72,10 @@ class CertificateService
    */
   public static function hasCompletedCourse(User $user, Course $course): bool
   {
-    // Check if user is enrolled in the course
-    $enrollment = $user->enrollments()
+    return $user->enrollments()
       ->where('course_id', $course->id)
-      ->where('status', 'completed')
-      ->first();
-
-    return $enrollment !== null;
+      ->whereNotNull('completed_at')
+      ->exists();
   }
 
   /**

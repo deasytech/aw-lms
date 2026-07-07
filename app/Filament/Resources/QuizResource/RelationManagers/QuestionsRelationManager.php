@@ -7,6 +7,7 @@ use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Filament\Forms\Get;
 
 class QuestionsRelationManager extends RelationManager
 {
@@ -33,9 +34,11 @@ class QuestionsRelationManager extends RelationManager
                     ->label('Option B')
                     ->placeholder('Second answer option'),
                 Forms\Components\TextInput::make('option_c')
+                    ->required(fn(Get $get): bool => $get('correct_option') === 'option_c')
                     ->label('Option C')
                     ->placeholder('Third answer option (optional)'),
                 Forms\Components\TextInput::make('option_d')
+                    ->required(fn(Get $get): bool => $get('correct_option') === 'option_d')
                     ->label('Option D')
                     ->placeholder('Fourth answer option (optional)'),
 

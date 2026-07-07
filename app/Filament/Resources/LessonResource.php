@@ -55,6 +55,7 @@ class LessonResource extends Resource
                         Forms\Components\FileUpload::make('video_url')
                             ->label('Video File')
                             ->acceptedFileTypes(['video/mp4', 'video/mpeg', 'video/quicktime', 'video/x-msvideo', 'video/webm'])
+                            ->disk('public')
                             ->directory('lessons/videos')
                             ->maxSize(512000)
                             ->helperText('Accepted formats: MP4, MOV, AVI, WebM — max 500MB')
@@ -67,9 +68,23 @@ class LessonResource extends Resource
                         Forms\Components\FileUpload::make('lesson_notes')
                             ->label('Lesson Notes (PDF)')
                             ->acceptedFileTypes(['application/pdf'])
+                            ->disk('public')
                             ->directory('lessons/notes')
                             ->maxSize(20480)
                             ->helperText('Upload lesson notes as a PDF file (max 20MB)')
+                            ->columnSpanFull(),
+                    ])
+                    ->columns(1),
+
+                Forms\Components\Section::make('Lesson Slideshow')
+                    ->schema([
+                        Forms\Components\FileUpload::make('slideshow')
+                            ->label('Slideshow (PDF)')
+                            ->acceptedFileTypes(['application/pdf'])
+                            ->disk('public')
+                            ->directory('lessons/slideshows')
+                            ->maxSize(20480)
+                            ->helperText('Upload a slideshow presentation as a PDF file (max 20MB)')
                             ->columnSpanFull(),
                     ])
                     ->columns(1),

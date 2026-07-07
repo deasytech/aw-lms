@@ -64,7 +64,7 @@ return [
     */
 
     'temporary_file_upload' => [
-        'disk' => null,        // Example: 'local', 's3'              | Default: 'default'
+        'disk' => 'livewire_tmp',  // Uses storage/app — always exists, throw => true for early failure visibility
         'rules' => ['required', 'file', 'max:512000'],  // 500MB — supports large video uploads
         'directory' => null,   // Example: 'tmp'                      | Default: 'livewire-tmp'
         'middleware' => null,  // Example: 'throttle:5,1'             | Default: 'throttle:60,1'
