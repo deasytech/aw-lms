@@ -78,13 +78,22 @@ class LessonResource extends Resource
 
                 Forms\Components\Section::make('Lesson Slideshow')
                     ->schema([
-                        Forms\Components\FileUpload::make('slideshow')
-                            ->label('Slideshow (PDF)')
-                            ->acceptedFileTypes(['application/pdf'])
-                            ->disk('public')
-                            ->directory('lessons/slideshows')
-                            ->maxSize(20480)
-                            ->helperText('Upload a slideshow presentation as a PDF file (max 20MB)')
+                        Forms\Components\Repeater::make('slideshow')
+                            ->label('Slides')
+                            ->helperText('Add the slides learners will page through in the course player')
+                            ->collapsible()
+                            ->collapsed(false)
+                            ->reorderableWithButtons()
+                            ->addActionLabel('Add Slide')
+                            ->schema([
+                                Forms\Components\TextInput::make('title')
+                                    ->label('Slide Title')
+                                    ->maxLength(255),
+                                Forms\Components\RichEditor::make('content')
+                                    ->label('Slide Content')
+                                    ->required()
+                                    ->columnSpanFull(),
+                            ])
                             ->columnSpanFull(),
                     ])
                     ->columns(1),

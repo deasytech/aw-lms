@@ -3,8 +3,6 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\CourseModuleResource\Pages;
-use App\Filament\Resources\CourseModuleResource\RelationManagers;
-use App\Filament\Resources\CourseModuleResource\RelationManagers\DetailsRelationManager;
 use App\Models\CourseModule;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -128,9 +126,7 @@ class CourseModuleResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-            DetailsRelationManager::class,
-        ];
+        return [];
     }
 
     public static function getNavigationBadge(): ?string

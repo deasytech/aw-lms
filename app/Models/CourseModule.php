@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use App\Models\Quiz;
 
@@ -37,14 +36,6 @@ class CourseModule extends Model
     public function quizzes()
     {
         return $this->hasMany(Quiz::class, 'course_module_id');
-    }
-
-    /**
-     * Get the module details (lecture notes for the module).
-     */
-    public function details(): HasMany
-    {
-        return $this->hasMany(CourseModuleDetails::class);
     }
 
     /**

@@ -287,7 +287,7 @@
     {{-- ===== MAIN CONTENT AREA ===== --}}
     <div class="flex-1 flex flex-col overflow-hidden">
         {{-- Dark Navigation Bar --}}
-        <div class="bg-[#334155] flex items-center px-5 py-2.5 shrink-0">
+        <div class="bg-[#334155] flex items-center px-5 py-2.5 shrink-0" x-show="sidebarOpen" x-cloak>
             <a href="{{ route('my-courses') }}"
                 class="flex items-center gap-1.5 text-sm text-white hover:text-gray-300 transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -302,9 +302,10 @@
         </div>
 
         {{-- Content Body --}}
-        <div class="flex-1 flex gap-3 p-3 overflow-hidden bg-gray-100">
-            <div
-                class="flex-1 bg-white rounded-lg flex flex-col overflow-hidden shadow-sm border border-gray-100 min-w-0">
+        <div class="flex-1 flex gap-3 overflow-hidden transition-all duration-300"
+            :class="sidebarOpen ? 'p-3 bg-gray-100' : 'p-0 bg-white'">
+            <div class="flex-1 bg-white flex flex-col overflow-hidden min-w-0 transition-all duration-300"
+                :class="sidebarOpen ? 'rounded-lg shadow-sm border border-gray-100' : 'border-0'">
 
                 @if ($showingIntroVideo)
                     {{-- Intro Video Header --}}
@@ -357,7 +358,8 @@
                             <div>
                                 <h2 class="text-2xl font-bold text-gray-900">Congratulations!</h2>
                                 <p class="mt-2 text-sm text-gray-500 leading-relaxed">
-                                    You've completed <span class="font-semibold text-gray-700">{{ $course->title }}</span>.
+                                    You've completed <span
+                                        class="font-semibold text-gray-700">{{ $course->title }}</span>.
                                     @if ($certificate)
                                         Your certificate is ready below.
                                     @else
@@ -371,14 +373,16 @@
                                 <div class="w-full rounded-lg bg-gradient-to-br from-[#fff9e6] via-white to-[#fff9e6] p-6 text-center"
                                     style="border: 12px solid #ffbb10;">
                                     <div class="border-2 border-[#525155] p-6">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-12 w-12 text-[#ffbb10]"
-                                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                            class="mx-auto h-12 w-12 text-[#ffbb10]" fill="none"
+                                            viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
                                         </svg>
                                         <p class="mt-3 text-xs font-bold uppercase tracking-widest text-[#525155]">
                                             {{ $certificate->certificate_type }}</p>
-                                        <h3 class="mt-2 text-xl font-bold text-[#525155]">{{ $certificate->user->name }}</h3>
+                                        <h3 class="mt-2 text-xl font-bold text-[#525155]">
+                                            {{ $certificate->user->name }}</h3>
                                         <p class="mt-1 text-sm text-[#525155]">has successfully completed</p>
                                         <h4 class="mt-2 text-lg font-bold text-[#ffbb10]">{{ $course->title }}</h4>
                                         <div class="mt-4">
@@ -394,7 +398,8 @@
                                     <a href="{{ route('certificates.download', $certificate->certificate_code) }}"
                                         target="_blank"
                                         class="flex items-center gap-2 bg-gray-900 text-white text-sm font-bold uppercase tracking-wide px-6 py-2.5 rounded-lg hover:bg-gray-800 transition-colors">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                            viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
                                         </svg>
@@ -508,10 +513,12 @@
 
                             {{-- Prior attempt summary --}}
                             @if ($quizAttemptCount > 0)
-                                <div class="w-full flex items-center justify-between bg-gray-50 border border-gray-200 rounded-xl px-5 py-3">
+                                <div
+                                    class="w-full flex items-center justify-between bg-gray-50 border border-gray-200 rounded-xl px-5 py-3">
                                     <div class="text-left">
                                         <p class="text-xs text-gray-500">Your best score</p>
-                                        <p class="text-lg font-bold {{ $quizPassed ? 'text-green-600' : 'text-amber-600' }}">
+                                        <p
+                                            class="text-lg font-bold {{ $quizPassed ? 'text-green-600' : 'text-amber-600' }}">
                                             {{ $quizBestScore }}%
                                             @if ($quizPassed)
                                                 <span class="text-xs font-semibold text-green-600 ml-1">Passed</span>
@@ -552,8 +559,10 @@
                                 @if ($quizPassed)
                                     <button wire:click="completeModuleAndContinue({{ $activeQuiz->id }})"
                                         class="flex items-center gap-2 text-sm font-semibold text-green-700 border border-green-300 bg-green-50 px-6 py-2.5 rounded-lg hover:bg-green-100 transition-colors">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                            viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M5 13l4 4L19 7" />
                                         </svg>
                                         Continue to Next Module
                                     </button>
@@ -689,9 +698,9 @@
                     </div>
                 @elseif ($activeLesson)
                     {{-- Player Lesson Header --}}
-                    <div class="flex items-center gap-2 px-4 py-3 border-b border-gray-100 shrink-0">
+                    <div class="flex items-center gap-2 px-5 py-3.5 border-b border-gray-100 shrink-0">
                         <span
-                            class="flex-1 font-semibold text-gray-900 text-sm truncate">{{ $activeLesson->title }}</span>
+                            class="flex-1 font-bold text-gray-900 text-base truncate">{{ $activeLesson->title }}</span>
                         @if ($isCurrentLessonCompleted)
                             <span
                                 class="flex items-center gap-1.5 text-[11px] font-semibold text-green-700 bg-green-50 border border-green-200 rounded px-2.5 py-1 shrink-0">
@@ -703,8 +712,8 @@
                             </span>
                         @endif
                         <button @click="sidebarOpen = !sidebarOpen"
-                            class="text-gray-400 hover:text-gray-600 transition-colors shrink-0 cursor-pointer"
-                            :title="sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'">
+                            class="flex items-center justify-center w-8 h-8 rounded-lg border border-gray-200 text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors shrink-0 cursor-pointer"
+                            :title="sidebarOpen ? 'Expand' : 'Collapse'">
                             <svg x-show="sidebarOpen" class="w-4 h-4" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -793,11 +802,6 @@
                                 </div>
                             </div>
                         @empty
-                            @if (!$activeLesson->description && !$videoUrl)
-                                <div class="px-6 py-8 text-center text-gray-400">
-                                    <p class="text-sm">No content available for this lesson yet.</p>
-                                </div>
-                            @endif
                         @endforelse
 
                         {{-- Lesson Notes PDF Flipbook --}}
@@ -880,46 +884,81 @@
                             </div>
                         @endif
 
-                        {{-- Lesson Slideshow PDF Flipbook --}}
-                        @if ($activeLesson->slideshow)
+                        {{-- Lesson Slideshow --}}
+                        @if (!empty($activeLesson->slideshow))
                             <div class="px-6 py-5 border-b border-gray-50"
                                 wire:key="slideshow-{{ $activeLesson->id }}">
-                                <h5
-                                    class="inline-block text-base font-bold text-gray-900 mb-4 pb-1 border-b-2 border-amber-400">
-                                    Lesson Slideshow
-                                </h5>
+                                <div class="flex items-center justify-between mb-4">
+                                    <h5
+                                        class="inline-block text-base font-bold text-gray-900 pb-1 border-b-2 border-amber-400">
+                                        Lesson Slideshow
+                                    </h5>
+                                    <a href="{{ route('lessons.slideshow.pdf', $activeLesson) }}" target="_blank"
+                                        class="flex items-center gap-1.5 text-sm text-amber-600 hover:text-amber-700 font-medium transition-colors">
+                                        <i class="fa-regular fa-download"></i>
+                                        Download Slideshow (PDF)
+                                    </a>
+                                </div>
 
-                                <div x-data="pdfFlipbook('{{ asset('storage/' . $activeLesson->slideshow) }}')" x-init="init()"
+                                <div x-data="{ currentSlide: 1, totalSlides: {{ count($activeLesson->slideshow) }}, expanded: false }"
+                                    @keydown.escape.window="if (expanded) { expanded = false; sidebarOpen = true }"
                                     class="flex flex-col items-center gap-4 mt-3">
-                                    {{-- Book wrapper with shadow --}}
-                                    <div class="relative w-full max-w-3xl mx-auto rounded-lg overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.15)] bg-white border border-gray-200"
-                                        style="min-height:200px;">
-                                        {{-- Page number badge --}}
-                                        <div class="absolute top-3 right-3 z-10 bg-gray-900/70 text-white text-xs font-semibold rounded-full px-2.5 py-0.5 select-none"
-                                            x-show="totalPages > 0">
-                                            <span x-text="currentPage"></span> / <span x-text="totalPages"></span>
-                                        </div>
+                                    {{-- Fullscreen wrapper --}}
+                                    <div class="flex flex-col items-center gap-4"
+                                        :class="expanded ? 'fixed inset-0 z-50 bg-white p-6 overflow-y-auto justify-center' : 'w-full'">
 
-                                        {{-- Loading state --}}
-                                        <div x-show="totalPages === 0"
-                                            class="flex items-center justify-center py-20 text-gray-400 gap-3">
-                                            <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
-                                                <circle class="opacity-25" cx="12" cy="12" r="10"
-                                                    stroke="currentColor" stroke-width="4" />
-                                                <path class="opacity-75" fill="currentColor"
-                                                    d="M4 12a8 8 0 018-8v8H4z" />
-                                            </svg>
-                                            <span class="text-sm">Loading slideshow…</span>
-                                        </div>
+                                        {{-- Slide wrapper --}}
+                                        <div class="relative rounded-lg overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.15)] bg-white border border-gray-200 mx-auto"
+                                            :class="expanded ? 'w-full max-w-5xl' : 'w-full max-w-3xl'"
+                                            style="min-height:280px;">
+                                            {{-- Slide number badge + expand toggle --}}
+                                            <div class="absolute top-3 right-3 z-10 flex items-center gap-2">
+                                                <div
+                                                    class="bg-gray-900/70 text-white text-xs font-semibold rounded-full px-2.5 py-0.5 select-none">
+                                                    <span x-text="currentSlide"></span> / <span x-text="totalSlides"></span>
+                                                </div>
+                                                <button
+                                                    @click="expanded = !expanded; sidebarOpen = !expanded"
+                                                    class="flex items-center justify-center w-6 h-6 rounded-full bg-gray-900/70 text-white hover:bg-gray-900/90 transition-colors cursor-pointer"
+                                                    :title="expanded ? 'Exit fullscreen' : 'Expand'">
+                                                    <svg x-show="!expanded" class="w-3.5 h-3.5" fill="none"
+                                                        stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="2"
+                                                            d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                                                    </svg>
+                                                    <svg x-show="expanded" x-cloak class="w-3.5 h-3.5" fill="none"
+                                                        stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="2"
+                                                            d="M9 9V4.5M9 9H4.5M9 9 3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5 5.25 5.25" />
+                                                    </svg>
+                                                </button>
+                                            </div>
 
-                                        {{-- PDF Canvas --}}
-                                        <canvas x-ref="pdfCanvas" x-show="totalPages > 0" class="w-full block"
-                                            style="transform-origin: center;"></canvas>
+                                            @foreach ($activeLesson->slideshow as $index => $slide)
+                                            <div x-show="currentSlide === {{ $index + 1 }}" x-cloak
+                                                x-transition:enter="transition ease-out duration-200"
+                                                x-transition:enter-start="opacity-0"
+                                                x-transition:enter-end="opacity-100" class="p-8">
+                                                @if (!empty($slide['title']))
+                                                    <h3 class="text-xl font-bold text-gray-900 mb-4">
+                                                        {{ $slide['title'] }}</h3>
+                                                @endif
+                                                <div
+                                                    class="text-sm text-gray-700 leading-relaxed
+                                                    [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5
+                                                    [&_li]:mb-1 [&_strong]:text-gray-900">
+                                                    {!! $slide['content'] ?? '' !!}
+                                                </div>
+                                            </div>
+                                        @endforeach
                                     </div>
 
                                     {{-- Navigation controls --}}
-                                    <div x-show="totalPages > 0" class="flex items-center gap-4">
-                                        <button @click="prevPage()" :disabled="currentPage <= 1 || rendering"
+                                    <div class="flex items-center gap-4">
+                                        <button @click="currentSlide = Math.max(1, currentSlide - 1)"
+                                            :disabled="currentSlide <= 1"
                                             class="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition-colors">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
@@ -929,17 +968,18 @@
                                             Previous
                                         </button>
 
-                                        {{-- Page jump input --}}
+                                        {{-- Slide jump input --}}
                                         <div class="flex items-center gap-1.5 text-sm text-gray-600">
                                             <span>Slide</span>
-                                            <input type="number" :min="1" :max="totalPages"
-                                                :value="currentPage"
-                                                @change="let v = parseInt($event.target.value); if(v >= 1 && v <= totalPages){ let dir = v > currentPage ? 'forward' : 'backward'; flipTo(v, dir); }"
+                                            <input type="number" min="1" :max="totalSlides"
+                                                x-model.number="currentSlide"
+                                                @change="currentSlide = Math.min(Math.max(1, currentSlide), totalSlides)"
                                                 class="w-12 text-center border border-gray-300 rounded px-1 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-amber-400" />
-                                            <span>of <span x-text="totalPages"></span></span>
+                                            <span>of <span x-text="totalSlides"></span></span>
                                         </div>
 
-                                        <button @click="nextPage()" :disabled="currentPage >= totalPages || rendering"
+                                        <button @click="currentSlide = Math.min(totalSlides, currentSlide + 1)"
+                                            :disabled="currentSlide >= totalSlides"
                                             class="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition-colors">
                                             Next
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor"
@@ -949,16 +989,10 @@
                                             </svg>
                                         </button>
                                     </div>
-
-                                    {{-- Download link --}}
-                                    <a href="{{ asset('storage/' . $activeLesson->slideshow) }}" download
-                                        class="flex items-center gap-1.5 text-sm text-amber-600 hover:text-amber-700 font-medium transition-colors">
-                                        <i class="fa-regular fa-download"></i>
-                                        Download Slideshow
-                                    </a>
                                 </div>
                             </div>
-                        @endif
+                        </div>
+                    @endif
 
                     </div>
 

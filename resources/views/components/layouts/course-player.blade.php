@@ -46,6 +46,11 @@
                 async init() {
                     if (!this.url) return;
                     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+                    window.addEventListener('resize', () => {
+                        this.renderPage(this.currentPage);
+                    });
+
                     try {
                         _pdfDoc = await pdfjsLib.getDocument(this.url).promise;
                         this.totalPages = _pdfDoc.numPages;
@@ -61,9 +66,11 @@
                     const page = await _pdfDoc.getPage(num);
                     const canvas = this.$refs.pdfCanvas;
                     const ctx = canvas.getContext('2d');
-                    const containerWidth = canvas.parentElement.clientWidth || 700;
                     const baseViewport = page.getViewport({ scale: 1 });
+
+                    const containerWidth = canvas.parentElement.clientWidth || 700;
                     const scale = Math.min(containerWidth / baseViewport.width, 2);
+
                     const viewport = page.getViewport({ scale });
                     canvas.height = viewport.height;
                     canvas.width = viewport.width;

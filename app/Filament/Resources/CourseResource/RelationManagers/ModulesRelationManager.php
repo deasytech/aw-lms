@@ -24,29 +24,6 @@ class ModulesRelationManager extends RelationManager
                 Forms\Components\TextInput::make('order')
                     ->numeric()
                     ->default(0),
-                Forms\Components\Section::make('Module Details')
-                    ->schema([
-                        Forms\Components\Repeater::make('details')
-                            ->relationship('details')
-                            ->label('Module Content Sections')
-                            ->collapsible()
-                            ->schema([
-                                Forms\Components\TextInput::make('title')
-                                    ->label('Section Title')
-                                    ->required()
-                                    ->maxLength(255),
-                                Forms\Components\RichEditor::make('content')
-                                    ->label('Section Content')
-                                    ->required(),
-                                Forms\Components\FileUpload::make('image')
-                                    ->image()
-                                    ->directory('module-details')
-                                    ->maxSize(1024),
-                                Forms\Components\Toggle::make('is_active')
-                                    ->default(true)
-                                    ->inline(false),
-                            ]),
-                    ]),
             ]);
     }
 
@@ -62,10 +39,6 @@ class ModulesRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('order')
                     ->numeric()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('details_count')
-                    ->counts('details')
-                    ->label('Sections')
-                    ->badge(),
             ])
             ->defaultSort('order')
             ->reorderable('order')

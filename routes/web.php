@@ -24,6 +24,7 @@ use App\Livewire\UserDashboard;
 use Illuminate\Support\Facades\Artisan;
 
 use App\Http\Controllers\CourseInvoiceController;
+use App\Http\Controllers\LessonSlideshowController;
 use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Auth;
 
@@ -37,6 +38,9 @@ Route::get('courses/{slug}', Course::class)->name('courses.view');
 Route::get('courses/{slug}/learn/{lessonId?}', \App\Livewire\Courses\CoursePlayer::class)
     ->middleware(['auth', 'verified'])
     ->name('courses.learn');
+Route::get('lessons/{lesson}/slideshow-pdf', [LessonSlideshowController::class, 'download'])
+    ->middleware(['auth', 'verified'])
+    ->name('lessons.slideshow.pdf');
 Route::get('procurements', Procurement::class)->name('procurements.index');
 Route::get('bespoke-learning', BespokeLearning::class)->name('learning.index');
 Route::get('consultancy', Consultancy::class)->name('consultancy.index');

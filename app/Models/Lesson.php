@@ -9,6 +9,10 @@ class Lesson extends Model
 {
     protected $fillable = ['course_module_id', 'title', 'video_url', 'duration', 'order', 'thumbnail', 'is_free', 'description', 'lesson_notes', 'slideshow'];
 
+    protected $casts = [
+        'slideshow' => 'array',
+    ];
+
     public function module()
     {
         return $this->belongsTo(CourseModule::class, 'course_module_id');
