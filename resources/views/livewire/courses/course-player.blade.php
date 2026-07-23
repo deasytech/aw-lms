@@ -905,20 +905,20 @@
                                     class="flex flex-col items-center gap-4 mt-3">
                                     {{-- Fullscreen wrapper --}}
                                     <div class="flex flex-col items-center gap-4"
-                                        :class="expanded ? 'fixed inset-0 z-50 bg-white p-6 overflow-y-auto justify-center' : 'w-full'">
+                                        :class="expanded ? 'fixed inset-0 z-50 bg-white p-6 overflow-y-auto justify-center' :
+                                            'w-full'">
 
                                         {{-- Slide wrapper --}}
                                         <div class="relative rounded-lg overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.15)] bg-white border border-gray-200 mx-auto"
-                                            :class="expanded ? 'w-full max-w-5xl' : 'w-full max-w-3xl'"
-                                            style="min-height:280px;">
+                                            :class="expanded ? 'w-full max-w-5xl h-[75vh]' : 'w-full max-w-3xl h-[420px]'">
                                             {{-- Slide number badge + expand toggle --}}
                                             <div class="absolute top-3 right-3 z-10 flex items-center gap-2">
                                                 <div
                                                     class="bg-gray-900/70 text-white text-xs font-semibold rounded-full px-2.5 py-0.5 select-none">
-                                                    <span x-text="currentSlide"></span> / <span x-text="totalSlides"></span>
+                                                    <span x-text="currentSlide"></span> / <span
+                                                        x-text="totalSlides"></span>
                                                 </div>
-                                                <button
-                                                    @click="expanded = !expanded; sidebarOpen = !expanded"
+                                                <button @click="expanded = !expanded; sidebarOpen = !expanded"
                                                     class="flex items-center justify-center w-6 h-6 rounded-full bg-gray-900/70 text-white hover:bg-gray-900/90 transition-colors cursor-pointer"
                                                     :title="expanded ? 'Exit fullscreen' : 'Expand'">
                                                     <svg x-show="!expanded" class="w-3.5 h-3.5" fill="none"
@@ -937,62 +937,62 @@
                                             </div>
 
                                             @foreach ($activeLesson->slideshow as $index => $slide)
-                                            <div x-show="currentSlide === {{ $index + 1 }}" x-cloak
-                                                x-transition:enter="transition ease-out duration-200"
-                                                x-transition:enter-start="opacity-0"
-                                                x-transition:enter-end="opacity-100" class="p-8">
-                                                @if (!empty($slide['title']))
-                                                    <h3 class="text-xl font-bold text-gray-900 mb-4">
-                                                        {{ $slide['title'] }}</h3>
-                                                @endif
-                                                <div
-                                                    class="text-sm text-gray-700 leading-relaxed
-                                                    [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5
-                                                    [&_li]:mb-1 [&_strong]:text-gray-900">
-                                                    {!! $slide['content'] ?? '' !!}
+                                                <div x-show="currentSlide === {{ $index + 1 }}" x-cloak
+                                                    x-transition:enter="transition ease-out duration-200"
+                                                    x-transition:enter-start="opacity-0"
+                                                    x-transition:enter-end="opacity-100"
+                                                    class="h-full p-8 flex flex-col">
+                                                    @if (!empty($slide['title']))
+                                                        <h3 class="text-xl font-bold text-gray-900">
+                                                            {{ $slide['title'] }}</h3>
+                                                    @endif
+                                                    <div class="mt-4 flex-1 overflow-hidden rounded-lg bg-gray-100">
+                                                        <img src="{{ asset($slide['content']) }}"
+                                                            alt="{{ $slide['title'] }}"
+                                                            class="w-full h-full object-cover" />
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        @endforeach
-                                    </div>
-
-                                    {{-- Navigation controls --}}
-                                    <div class="flex items-center gap-4">
-                                        <button @click="currentSlide = Math.max(1, currentSlide - 1)"
-                                            :disabled="currentSlide <= 1"
-                                            class="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition-colors">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M15 19l-7-7 7-7" />
-                                            </svg>
-                                            Previous
-                                        </button>
-
-                                        {{-- Slide jump input --}}
-                                        <div class="flex items-center gap-1.5 text-sm text-gray-600">
-                                            <span>Slide</span>
-                                            <input type="number" min="1" :max="totalSlides"
-                                                x-model.number="currentSlide"
-                                                @change="currentSlide = Math.min(Math.max(1, currentSlide), totalSlides)"
-                                                class="w-12 text-center border border-gray-300 rounded px-1 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-amber-400" />
-                                            <span>of <span x-text="totalSlides"></span></span>
+                                            @endforeach
                                         </div>
 
-                                        <button @click="currentSlide = Math.min(totalSlides, currentSlide + 1)"
-                                            :disabled="currentSlide >= totalSlides"
-                                            class="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition-colors">
-                                            Next
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M9 5l7 7-7 7" />
-                                            </svg>
-                                        </button>
+                                        {{-- Navigation controls --}}
+                                        <div class="flex items-center gap-4">
+                                            <button @click="currentSlide = Math.max(1, currentSlide - 1)"
+                                                :disabled="currentSlide <= 1"
+                                                class="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition-colors">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                    viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2" d="M15 19l-7-7 7-7" />
+                                                </svg>
+                                                Previous
+                                            </button>
+
+                                            {{-- Slide jump input --}}
+                                            <div class="flex items-center gap-1.5 text-sm text-gray-600">
+                                                <span>Slide</span>
+                                                <input type="number" min="1" :max="totalSlides"
+                                                    x-model.number="currentSlide"
+                                                    @change="currentSlide = Math.min(Math.max(1, currentSlide), totalSlides)"
+                                                    class="w-12 text-center border border-gray-300 rounded px-1 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-amber-400" />
+                                                <span>of <span x-text="totalSlides"></span></span>
+                                            </div>
+
+                                            <button @click="currentSlide = Math.min(totalSlides, currentSlide + 1)"
+                                                :disabled="currentSlide >= totalSlides"
+                                                class="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition-colors">
+                                                Next
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                    viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2" d="M9 5l7 7-7 7" />
+                                                </svg>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    @endif
+                        @endif
 
                     </div>
 

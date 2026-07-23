@@ -89,8 +89,9 @@ class LessonResource extends Resource
                                 Forms\Components\TextInput::make('title')
                                     ->label('Slide Title')
                                     ->maxLength(255),
-                                Forms\Components\RichEditor::make('content')
+                                Forms\Components\FileUpload::make('content')
                                     ->label('Slide Content')
+                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'application/pdf'])
                                     ->required()
                                     ->columnSpanFull(),
                             ])
