@@ -941,15 +941,15 @@
                                                     x-transition:enter="transition ease-out duration-200"
                                                     x-transition:enter-start="opacity-0"
                                                     x-transition:enter-end="opacity-100"
-                                                    class="h-full p-8 flex flex-col">
+                                                    class="h-full min-h-0 p-8 flex flex-col">
                                                     @if (!empty($slide['title']))
                                                         <h3 class="text-xl font-bold text-gray-900">
                                                             {{ $slide['title'] }}</h3>
                                                     @endif
-                                                    <div class="mt-4 flex-1 overflow-hidden rounded-lg bg-gray-100">
-                                                        <img src="{{ asset($slide['content']) }}"
+                                                    <div class="mt-4 flex-1 min-h-0 overflow-hidden rounded-lg bg-gray-100">
+                                                        <img src="{{ Storage::url($slide['content']) }}"
                                                             alt="{{ $slide['title'] }}"
-                                                            class="w-full h-full object-cover" />
+                                                            class="w-full h-full object-contain" />
                                                     </div>
                                                 </div>
                                             @endforeach
