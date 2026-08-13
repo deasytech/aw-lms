@@ -26,7 +26,12 @@ use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\CourseInvoiceController;
 use App\Http\Controllers\LessonSlideshowController;
 use App\Http\Controllers\PaymentController;
+use App\Models\Course as CourseModel;
+use App\Models\Enrollment;
+use App\Models\Invoice;
+use App\Models\Payment;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 Route::get('/', Home::class)->name('home');
 Route::get('about-us', About::class)->name('about');
@@ -82,6 +87,86 @@ Route::get('seed', function () {
     Artisan::call('db:seed --class=NigerianTaxLaw2026Seeder');
     echo 'database seeded';
 });
+
+// One-off cleanup for the invoice-flow bug where paid courses granted access
+// before payment was confirmed. Defaults to a dry run — pass ?confirm=1 to
+// actually revoke the unpaid enrollments it finds. Review the dry-run list
+// first: it can't distinguish a genuinely unpaid enrollment from one an
+// admin granted manually without a payment/invoice record.
+Route::get('/admin/backfill-unpaid-course-enrollments', function (\Illuminate\Http\Request $request) {
+    abort_unless(Auth::check() && Auth::user()->role === 'admin', 403);
+
+    $confirm = $request->boolean('confirm');
+
+    $enrollments = Enrollment::with(['user', 'course'])
+        ->whereHas('course', fn($q) => $q->where('is_free', false)->where('price', '>', 0))
+        ->get()
+        ->filter(fn(Enrollment $enrollment) => $enrollment->user && $enrollment->course);
+
+    $unpaid = $enrollments->reject(function (Enrollment $enrollment) {
+        $user = $enrollment->user;
+        $course = $enrollment->course;
+
+        $hasSuccessfulPayment = Payment::where('payable_type', CourseModel::class)
+            ->where('payable_id', $course->id)
+            ->where('user_id', $user->id)
+            ->where('status', 'success')
+            ->exists();
+
+        if ($hasSuccessfulPayment) {
+            return true;
+        }
+
+        // Newer invoices are linked directly; older ones (pre-dating the
+        // user_id/course_id columns) only matched customer email + course
+        // title, so fall back to that for legacy records.
+        return Invoice::where('status', 'paid')
+            ->where(function ($q) use ($user, $course) {
+                $q->where(function ($q2) use ($user, $course) {
+                    $q2->where('user_id', $user->id)->where('course_id', $course->id);
+                })->orWhere(function ($q2) use ($user, $course) {
+                    $q2->whereNull('user_id')
+                        ->where('customer_email', $user->email)
+                        ->whereHas('items', fn($iq) => $iq->where('description', 'like', $course->title . '%'));
+                });
+            })
+            ->exists();
+    });
+
+    if ($confirm) {
+        foreach ($unpaid as $enrollment) {
+            Log::warning('Revoking unpaid course enrollment (backfill)', [
+                'enrollment_id' => $enrollment->id,
+                'user_id' => $enrollment->user_id,
+                'user_email' => $enrollment->user->email,
+                'course_id' => $enrollment->course_id,
+                'course_title' => $enrollment->course->title,
+                'revoked_by' => Auth::id(),
+            ]);
+        }
+
+        Enrollment::whereIn('id', $unpaid->pluck('id'))->delete();
+    }
+
+    return response()->json([
+        'checked' => $enrollments->count(),
+        'unpaid_found' => $unpaid->count(),
+        'confirmed' => $confirm,
+        'action' => $confirm
+            ? 'Revoked the enrollments listed below.'
+            : 'Dry run only — nothing was changed. Re-run with ?confirm=1 to revoke these enrollments.',
+        'enrollments' => $unpaid->map(fn(Enrollment $e) => [
+            'enrollment_id' => $e->id,
+            'user_id' => $e->user_id,
+            'user_name' => $e->user->name,
+            'user_email' => $e->user->email,
+            'course_id' => $e->course_id,
+            'course_title' => $e->course->title,
+            'enrolled_at' => $e->created_at->toDateTimeString(),
+            'progress' => $e->progress,
+        ])->values(),
+    ]);
+})->middleware(['auth'])->name('admin.backfill-unpaid-enrollments');
 
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');

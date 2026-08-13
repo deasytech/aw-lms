@@ -10,6 +10,8 @@ use Illuminate\Support\Str;
 class Invoice extends Model
 {
     protected $fillable = [
+        'user_id',
+        'course_id',
         'invoice_number',
         'customer_name',
         'customer_email',
@@ -56,6 +58,16 @@ class Invoice extends Model
         return $this->belongsTo(User::class, 'confirmed_by');
     }
 
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function course(): BelongsTo
+    {
+        return $this->belongsTo(Course::class);
+    }
+
     public static function generateInvoiceNumber(): string
     {
         $prefix = 'INV';
@@ -77,6 +89,33 @@ class Invoice extends Model
                 $invoice->invoice_date = now();
             }
         });
+
+        static::updated(function (Invoice $invoice) {
+            $invoice->enrollIfPaid();
+        });
+    }
+
+    /**
+     * Grant course access once the invoice is confirmed paid. Enrollment is
+     * intentionally withheld until this point so unpaid invoices never
+     * unlock the course dashboard.
+     */
+    public function enrollIfPaid(): void
+    {
+        if (!$this->wasChanged('status') || $this->status !== 'paid') {
+            return;
+        }
+
+        if (!$this->user_id || !$this->course_id) {
+            return;
+        }
+
+        Enrollment::firstOrCreate([
+            'user_id' => $this->user_id,
+            'course_id' => $this->course_id,
+        ], [
+            'progress' => 0,
+        ]);
     }
 
     public function calculateTotals(): void

@@ -183,8 +183,7 @@
                                     <i class="fa-solid fa-info-circle me-2"></i>
                                     <strong>Payment Options:</strong>
                                     <ul class="mb-0 mt-2">
-                                        <li><strong>Paystack:</strong> Online payment with card (temporarily
-                                            unavailable)</li>
+                                        <li><strong>Paystack:</strong> Online payment with card</li>
                                         <li><strong>Invoice:</strong> Bank transfer payment with professional invoice
                                         </li>
                                     </ul>
@@ -247,29 +246,6 @@
             </div>
         </div>
     </div>
-
-    <!-- Paystack Unavailable Modal -->
-    @if ($showPaystackModal)
-        <div class="modal-overlay" wire:click.self="closePaystackModal">
-            <div class="modal-content" wire:click.stop>
-                <div class="modal-icon">
-                    <i class="fa-solid fa-exclamation-triangle" style="color: #ffc107;"></i>
-                </div>
-                <h3>Paystack Temporarily Unavailable</h3>
-                <p class="modal-text">
-                    Online card payment is currently under maintenance.
-                </p>
-                <p class="modal-subtext">
-                    Please select <strong>Invoice</strong> as your payment method to proceed with bank transfer.
-                </p>
-                <div class="modal-buttons">
-                    <button type="button" class="btn btn-primary" wire:click="closePaystackModal">
-                        <i class="fa-solid fa-arrow-right me-2"></i> Switch to Invoice
-                    </button>
-                </div>
-            </div>
-        </div>
-    @endif
 
     <!-- Invoice Generation Modal -->
     @if ($showInvoiceModal && !$generatedInvoice)

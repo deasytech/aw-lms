@@ -3,7 +3,6 @@
 namespace App\Livewire\Courses;
 
 use App\Models\Course as CourseModel;
-use App\Models\Enrollment;
 use App\Services\CourseInvoiceService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -149,15 +148,9 @@ class Course extends Component
             $result = CourseInvoiceService::generateCourseInvoice($user, $course, $registrationData);
 
             if ($result['status']) {
-                // Create enrollment (invoice sent - access granted, payment tracked via invoice)
-                $user->enrollments()->create([
-                    'course_id' => $course->id,
-                    'progress' => 0,
-                ]);
-
-                $this->isEnrolled = true;
-
-                Log::info('Course detail enroll invoice generated and enrollment created', [
+                // Enrollment is granted once the invoice is confirmed paid
+                // (see Invoice::enrollIfPaid()), not at invoice generation time.
+                Log::info('Course detail enroll invoice generated', [
                     'course_id' => $course->id,
                     'user_id' => $user->id,
                     'invoice_number' => $result['invoice']->invoice_number,

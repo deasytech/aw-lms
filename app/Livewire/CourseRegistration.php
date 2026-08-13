@@ -7,6 +7,7 @@ use App\Models\Enrollment;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\CourseInvoiceService;
+use App\Services\PaystackService;
 use App\Mail\CourseInvoiceMail;
 use App\Mail\NewRegistrationAdminMail;
 use Illuminate\Support\Facades\Hash;
@@ -41,10 +42,16 @@ class CourseRegistration extends Component
     public $registeredUserEmail = '';
 
     // Payment handling
-    public $showPaystackModal = false;
     public $showInvoiceModal = false;
     public $generatedInvoice = null;
     public $invoiceHtml = '';
+
+    protected PaystackService $paystackService;
+
+    public function boot(PaystackService $paystackService)
+    {
+        $this->paystackService = $paystackService;
+    }
 
     protected function rules()
     {
@@ -117,18 +124,9 @@ class CourseRegistration extends Component
 
     public function updatedPaymentMethod($value)
     {
-        if ($value === 'paystack') {
-            $this->showPaystackModal = true;
-        } elseif ($value === 'invoice') {
+        if ($value === 'invoice') {
             $this->showInvoiceModal = true;
         }
-    }
-
-    public function closePaystackModal()
-    {
-        $this->showPaystackModal = false;
-        // Reset to invoice as paystack is not available
-        $this->payment_method = 'invoice';
     }
 
     public function closeInvoiceModal()
@@ -147,13 +145,7 @@ class CourseRegistration extends Component
     public function register()
     {
         try {
-            $validatedData = $this->validate();
-
-            // Handle payment method selection
-            if ($this->payment_method === 'paystack') {
-                $this->addError('payment_method', 'Paystack is temporarily unavailable. Please select Invoice as your payment method.');
-                return;
-            }
+            $this->validate();
 
             [$firstName, $lastName] = array_pad(preg_split('/\s+/', trim($this->full_name), 2), 2, '');
 
@@ -212,9 +204,10 @@ class CourseRegistration extends Component
                 ]);
             }
 
+            $course = Course::find($this->course_id);
+
             if ($this->payment_method === 'invoice') {
                 // Generate invoice for course registration
-                $course = Course::find($this->course_id);
                 if ($course) {
                     $registrationData = [
                         'company' => $this->organization,
@@ -234,6 +227,25 @@ class CourseRegistration extends Component
                         return;
                     }
                 }
+            }
+
+            if ($this->payment_method === 'paystack' && $course) {
+                $result = $this->paystackService->initializePayment(
+                    $user,
+                    $course,
+                    $course->price,
+                    [
+                        'course_title' => $course->title,
+                        'course_id' => $course->id,
+                    ]
+                );
+
+                if ($result['status']) {
+                    return redirect()->away($result['authorization_url']);
+                }
+
+                $this->addError('registration', $result['message'] ?? 'Payment initialization failed. Please try again.');
+                return;
             }
 
             // Check if already enrolled in this course

@@ -29,6 +29,8 @@ class CourseInvoiceService
 
             // Create invoice with course registration details
             $invoice = Invoice::create([
+                'user_id' => $user->id,
+                'course_id' => $course->id,
                 'customer_name' => $user->name,
                 'customer_email' => $user->email,
                 'customer_phone' => $user->phone ?? '',
