@@ -30,6 +30,7 @@ use App\Models\Course as CourseModel;
 use App\Models\Enrollment;
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
@@ -167,6 +168,99 @@ Route::get('/admin/backfill-unpaid-course-enrollments', function (\Illuminate\Ht
         ])->values(),
     ]);
 })->middleware(['auth'])->name('admin.backfill-unpaid-enrollments');
+
+// Companion cleanup: some invoice-registration flows (CourseRegistration and
+// CourseInvoiceController::handleInvoiceRegistration) never created an
+// Enrollment even after the invoice was confirmed paid — Invoice::enrollIfPaid()
+// only fires on new status changes, so invoices already marked paid before
+// that hook existed were never backfilled. This grants the missing
+// enrollment for every invoice that is status=paid but has no matching
+// enrollment, and links legacy invoices (user_id/course_id NULL) so future
+// status changes work through the normal hook. Defaults to a dry run — pass
+// ?confirm=1 to actually create the enrollments it finds.
+Route::get('/admin/backfill-paid-course-enrollments', function (\Illuminate\Http\Request $request) {
+    abort_unless(Auth::check() && Auth::user()->role === 'admin', 403);
+
+    $confirm = $request->boolean('confirm');
+
+    $paidInvoices = Invoice::where('status', 'paid')->with('items')->get();
+
+    $missing = collect();
+
+    foreach ($paidInvoices as $invoice) {
+        $user = $invoice->user_id
+            ? User::find($invoice->user_id)
+            : User::where('email', $invoice->customer_email)->first();
+
+        if (!$user) {
+            continue;
+        }
+
+        $course = $invoice->course_id ? CourseModel::find($invoice->course_id) : null;
+
+        if (!$course) {
+            $firstItem = $invoice->items->first();
+            if ($firstItem && str_contains($firstItem->description, ' - ')) {
+                $title = explode(' - ', $firstItem->description)[0];
+                $course = CourseModel::where('title', $title)->first();
+            }
+        }
+
+        if (!$course) {
+            continue;
+        }
+
+        $alreadyEnrolled = Enrollment::where('user_id', $user->id)
+            ->where('course_id', $course->id)
+            ->exists();
+
+        if ($alreadyEnrolled) {
+            continue;
+        }
+
+        $missing->push(['invoice' => $invoice, 'user' => $user, 'course' => $course]);
+    }
+
+    if ($confirm) {
+        foreach ($missing as $row) {
+            Enrollment::firstOrCreate([
+                'user_id' => $row['user']->id,
+                'course_id' => $row['course']->id,
+            ], ['progress' => 0]);
+
+            if (!$row['invoice']->user_id || !$row['invoice']->course_id) {
+                $row['invoice']->forceFill([
+                    'user_id' => $row['user']->id,
+                    'course_id' => $row['course']->id,
+                ])->saveQuietly();
+            }
+
+            Log::info('Granting missing course enrollment for paid invoice (backfill)', [
+                'invoice_id' => $row['invoice']->id,
+                'user_id' => $row['user']->id,
+                'course_id' => $row['course']->id,
+                'granted_by' => Auth::id(),
+            ]);
+        }
+    }
+
+    return response()->json([
+        'checked_paid_invoices' => $paidInvoices->count(),
+        'missing_found' => $missing->count(),
+        'confirmed' => $confirm,
+        'action' => $confirm
+            ? 'Created the missing enrollments listed below.'
+            : 'Dry run only — nothing was changed. Re-run with ?confirm=1 to create these enrollments.',
+        'enrollments' => $missing->map(fn(array $row) => [
+            'invoice_id' => $row['invoice']->id,
+            'invoice_number' => $row['invoice']->invoice_number,
+            'user_id' => $row['user']->id,
+            'user_email' => $row['user']->email,
+            'course_id' => $row['course']->id,
+            'course_title' => $row['course']->title,
+        ])->values(),
+    ]);
+})->middleware(['auth'])->name('admin.backfill-paid-enrollments');
 
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');
