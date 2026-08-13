@@ -910,7 +910,7 @@
 
                                         {{-- Slide wrapper --}}
                                         <div class="relative rounded-lg overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.15)] bg-white border border-gray-200 mx-auto"
-                                            :class="expanded ? 'w-full max-w-5xl h-[75vh]' : 'w-full max-w-3xl h-[420px]'">
+                                            :class="expanded ? 'w-full max-w-5xl h-[75vh]' : 'w-full max-w-3xl h-[520px]'">
                                             {{-- Slide number badge + expand toggle --}}
                                             <div class="absolute top-3 right-3 z-10 flex items-center gap-2">
                                                 <div
@@ -946,7 +946,7 @@
                                                         <h3 class="text-xl font-bold text-gray-900">
                                                             {{ $slide['title'] }}</h3>
                                                     @endif
-                                                    <div class="mt-4 flex-1 min-h-0 overflow-hidden rounded-lg bg-gray-100">
+                                                    <div class="mt-4 flex-1 min-h-0 overflow-hidden rounded-lg">
                                                         <img src="{{ Storage::url($slide['content']) }}"
                                                             alt="{{ $slide['title'] }}"
                                                             class="w-full h-full object-contain" />
