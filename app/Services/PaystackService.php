@@ -56,7 +56,7 @@ class PaystackService
       $response = Http::withToken($this->secret)
         ->acceptJson()
         ->timeout(30)
-        ->retry(3, 200)
+        ->retry(3, 200, fn ($exception) => $exception instanceof \Illuminate\Http\Client\ConnectionException, throw: false)
         ->post("{$this->baseUrl}/transaction/initialize", [
           'email' => $user->email,
           'amount' => $amount * 100, // Paystack expects amount in kobo/cents
@@ -118,7 +118,7 @@ class PaystackService
     $response = Http::withToken($this->secret)
       ->acceptJson()
       ->timeout(10)
-      ->retry(3, 200)
+      ->retry(3, 200, fn ($exception) => $exception instanceof \Illuminate\Http\Client\ConnectionException, throw: false)
       ->get("{$this->baseUrl}/transaction/verify/{$reference}");
 
     if ($response->failed()) {

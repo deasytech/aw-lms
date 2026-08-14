@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Course;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Payment;
@@ -18,9 +19,25 @@ class InvoiceService
      */
     public static function create(Payment $payment): Invoice
     {
+        $user = $payment->user;
+        $payable = $payment->payable;
+
         return Invoice::create([
             'payment_id' => $payment->id,
+            'user_id' => $payment->user_id,
+            'course_id' => $payment->payable_type === Course::class ? $payment->payable_id : null,
             'invoice_number' => Invoice::generateInvoiceNumber(),
+            'customer_name' => $user->name,
+            'customer_email' => $user->email,
+            'customer_phone' => $user->phone ?? '',
+            'invoice_date' => now(),
+            'status' => 'paid',
+            'payment_method' => 'card',
+            'currency' => $payment->currency,
+            'subtotal' => $payment->amount,
+            'total_amount' => $payment->amount,
+            'paid_at' => $payment->paid_at ?? now(),
+            'notes' => $payable && isset($payable->title) ? 'Payment for ' . $payable->title : null,
         ]);
     }
 
