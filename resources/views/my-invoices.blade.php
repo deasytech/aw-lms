@@ -66,22 +66,11 @@
                                                 class="rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-800">
                                                 View
                                             </a>
-                                            @if ($invoice->status !== 'paid')
-                                                @php
-                                                    $courseId = null;
-                                                    if ($invoice->items->isNotEmpty()) {
-                                                        $description = $invoice->items->first()->description ?? '';
-                                                        if (preg_match('/course.*?(\d+)/i', $description, $matches)) {
-                                                            $courseId = $matches[1];
-                                                        }
-                                                    }
-                                                @endphp
-                                                @if ($courseId)
-                                                    <a href="{{ route('course.payment.initialize', ['course' => $courseId]) }}"
-                                                        class="rounded-lg bg-[#ffbb10] px-3 py-1.5 text-xs font-medium text-[#525155] hover:bg-[#ffbb10]/90">
-                                                        Pay Now
-                                                    </a>
-                                                @endif
+                                            @if ($invoice->status !== 'paid' && $invoice->course_id)
+                                                <a href="{{ route('course.invoice.pay', ['invoiceNumber' => $invoice->invoice_number]) }}"
+                                                    class="rounded-lg bg-[#ffbb10] px-3 py-1.5 text-xs font-medium text-[#525155] hover:bg-[#ffbb10]/90">
+                                                    Pay Now
+                                                </a>
                                             @endif
                                         </div>
                                     </td>

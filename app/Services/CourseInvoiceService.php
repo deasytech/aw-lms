@@ -176,6 +176,18 @@ class CourseInvoiceService
 
         $logoUrl = asset('assets/images/logo/logo.png');
 
+        // Only offer online payment while the invoice is unpaid and we can
+        // resolve the course it's for.
+        $payNowHtml = '';
+        if ($invoice->status !== 'paid' && $invoice->course_id) {
+            $payUrl = route('course.invoice.pay', ['invoiceNumber' => $invoice->invoice_number]);
+            $payNowHtml = <<<HTML
+                    <a href="{$payUrl}" class="btn btn-secondary header-pay-btn">
+                        <span>💳</span> Pay Now with Paystack
+                    </a>
+HTML;
+        }
+
         // Generate items HTML
         $itemsHtml = '';
         foreach ($invoice->items as $item) {
@@ -284,7 +296,17 @@ HTML;
             max-height: 60px;
             object-fit: contain;
         }
-        
+
+        .header-pay-now {
+            margin-top: 15px;
+        }
+
+        .header-pay-btn {
+            padding: 10px 18px;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
         .company-info h2 {
             color: #333;
             font-size: 1.8rem;
@@ -906,6 +928,9 @@ HTML;
             <div class="invoice-header-content">
                 <div class="company-info">
                     <img src="{$logoUrl}" alt="Albert and Wand Consultancy" class="company-logo">
+                    <div class="header-pay-now">
+{$payNowHtml}
+                    </div>
                 </div>
                 <div class="invoice-header-right">
                     <h1>INVOICE</h1>

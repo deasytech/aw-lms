@@ -10,6 +10,7 @@ class Payment extends Model
         'user_id',
         'payable_type',
         'payable_id',
+        'invoice_id',
         'amount',
         'currency',
         'reference',

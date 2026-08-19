@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -27,7 +28,7 @@ class PaystackService
   /**
    * Initialize a payment with Paystack
    */
-  public function initializePayment(User $user, Model $payable, float $amount, array $metadata = []): array
+  public function initializePayment(User $user, Model $payable, float $amount, array $metadata = [], ?int $invoiceId = null): array
   {
     $reference = (string) Str::uuid();
 
@@ -43,6 +44,7 @@ class PaystackService
       'user_id' => $user->id,
       'payable_type' => get_class($payable),
       'payable_id' => $payable->id,
+      'invoice_id' => $invoiceId,
       'amount' => $amount,
       'currency' => $currency,
       'reference' => $reference,
@@ -155,8 +157,24 @@ class PaystackService
         'provider_reference' => $data['reference'] ?? $reference,
       ]);
 
-      // Create invoice for successful payment
-      InvoiceService::create($payment);
+      if ($payment->invoice_id) {
+        // Payment was initiated against an existing invoice (e.g. from the
+        // invoice page's "Pay Now" button) - mark that same invoice paid
+        // instead of creating a duplicate one.
+        $invoice = Invoice::find($payment->invoice_id);
+
+        if ($invoice && $invoice->status !== 'paid') {
+          $invoice->update([
+            'payment_id' => $payment->id,
+            'payment_method' => 'card',
+            'status' => 'paid',
+            'paid_at' => now(),
+          ]);
+        }
+      } else {
+        // No pre-existing invoice - create one for this successful payment
+        InvoiceService::create($payment);
+      }
 
       Log::info('Payment verified successfully', [
         'reference' => $reference,

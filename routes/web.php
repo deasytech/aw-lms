@@ -324,6 +324,10 @@ Route::prefix('courses')->group(function () {
 
     Route::post('/{course}/invoice/register', [CourseInvoiceController::class, 'handleInvoiceRegistration'])
         ->name('course.invoice.register');
+
+    Route::get('/invoice/{invoiceNumber}/pay', [PaymentController::class, 'initializeInvoicePayment'])
+        ->middleware('auth')
+        ->name('course.invoice.pay');
 });
 
 // Existing Payment Routes
