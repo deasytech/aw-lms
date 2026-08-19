@@ -11,6 +11,10 @@ return new class extends Migration
    */
   public function up(): void
   {
+    if (Schema::hasColumn('services', 'images')) {
+      return;
+    }
+
     Schema::table('services', function (Blueprint $table) {
       // Add the new images field
       $table->json('images')->nullable()->after('content');
@@ -24,6 +28,10 @@ return new class extends Migration
    */
   public function down(): void
   {
+    if (! Schema::hasColumn('services', 'images')) {
+      return;
+    }
+
     Schema::table('services', function (Blueprint $table) {
       $table->dropColumn('images');
     });

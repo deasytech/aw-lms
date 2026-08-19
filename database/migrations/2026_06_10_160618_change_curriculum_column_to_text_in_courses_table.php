@@ -16,9 +16,17 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Drop the check constraint before changing column type
-        // Use DROP CONSTRAINT for MariaDB compatibility (DROP CHECK is MySQL 8.0+ only)
-        DB::statement('ALTER TABLE courses DROP CONSTRAINT IF EXISTS courses_chk_3');
+        // Drop the check constraint before changing column type.
+        // MySQL doesn't support "DROP CONSTRAINT IF EXISTS", so check first.
+        $constraintExists = DB::table('information_schema.TABLE_CONSTRAINTS')
+            ->where('TABLE_SCHEMA', DB::getDatabaseName())
+            ->where('TABLE_NAME', 'courses')
+            ->where('CONSTRAINT_NAME', 'courses_chk_3')
+            ->exists();
+
+        if ($constraintExists) {
+            DB::statement('ALTER TABLE courses DROP CONSTRAINT courses_chk_3');
+        }
 
         Schema::table('courses', function (Blueprint $table) {
             $table->longText('curriculum')->nullable()->change();

@@ -61,7 +61,7 @@ class QuizSeeder extends Seeder
         // Create specific quiz for known lessons
         $quizData = $quizzesData[$lesson->title];
         Quiz::create([
-          'lesson_id' => $lesson->id,
+          'course_module_id' => $lesson->course_module_id,
           'title' => $quizData['title'],
           'description' => $quizData['description'],
           'passing_score' => $quizData['passing_score'],
@@ -73,7 +73,7 @@ class QuizSeeder extends Seeder
         // Create random quizzes for other lessons (70% chance)
         if (rand(1, 100) <= 70) {
           Quiz::create([
-            'lesson_id' => $lesson->id,
+            'course_module_id' => $lesson->course_module_id,
             'title' => fake()->sentence(3) . ' Quiz',
             'description' => fake()->paragraph(1),
             'passing_score' => rand(60, 80),

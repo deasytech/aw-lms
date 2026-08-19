@@ -36,6 +36,7 @@ class PaystackService
     if (isset($payable->currency)) {
       $currency = $payable->currency;
     }
+    $currency = $metadata['currency'] ?? $currency;
 
     // Create payment record
     $payment = Payment::create([
@@ -43,7 +44,7 @@ class PaystackService
       'payable_type' => get_class($payable),
       'payable_id' => $payable->id,
       'amount' => $amount,
-      'currency' => $metadata['currency'] ?? $currency,
+      'currency' => $currency,
       'reference' => $reference,
       'gateway' => 'paystack',
       'status' => 'pending',

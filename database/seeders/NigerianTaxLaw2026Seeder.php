@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Course;
 use App\Models\CourseModule;
-use App\Models\CourseModuleDetails;
 use App\Models\Lesson;
 use App\Models\CourseContent;
 use App\Models\User;
@@ -105,11 +104,14 @@ class NigerianTaxLaw2026Seeder extends Seeder
 
             // Create module details (the module's overview content)
             if (!empty($moduleDef['details'])) {
-                foreach ($moduleDef['details'] as $detail) {
-                    CourseModuleDetails::create([
-                        'course_module_id' => $module->id,
+                foreach ($moduleDef['details'] as $index => $detail) {
+                    CourseContent::create([
+                        'contentable_id'   => $module->id,
+                        'contentable_type' => CourseModule::class,
+                        'type'             => 'lesson_overview',
                         'title'            => $detail['title'],
                         'content'          => $detail['content'],
+                        'order'            => $index + 1,
                         'is_active'        => true,
                     ]);
                 }

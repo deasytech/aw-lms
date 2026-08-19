@@ -23,11 +23,7 @@ class InvoiceSeeder extends Seeder
     // Create invoices for specific test payments
     $testPayments = $payments->take(5);
     foreach ($testPayments as $payment) {
-      Invoice::create([
-        'payment_id' => $payment->id,
-        'invoice_number' => 'INV-' . now()->format('Ymd') . '-' . strtoupper(\Illuminate\Support\Str::random(6)),
-        'pdf_path' => 'invoices/invoice-' . $payment->id . '.pdf',
-      ]);
+      $this->createInvoiceForPayment($payment);
     }
 
     // Create invoices for 70% of successful payments
@@ -37,37 +33,36 @@ class InvoiceSeeder extends Seeder
     $randomPayments = $successfulPayments->random($invoiceCount);
 
     foreach ($randomPayments as $payment) {
-      Invoice::create([
-        'payment_id' => $payment->id,
-        'invoice_number' => 'INV-' . now()->format('Ymd') . '-' . strtoupper(\Illuminate\Support\Str::random(6)),
-        'pdf_path' => 'invoices/invoice-' . $payment->id . '.pdf',
-      ]);
+      $this->createInvoiceForPayment($payment);
+    }
+  }
+
+  private function createInvoiceForPayment(Payment $payment): void
+  {
+    // A payment can only have one invoice (Payment::invoice() is a hasOne)
+    if (Invoice::where('payment_id', $payment->id)->exists()) {
+      return;
     }
 
-    // Create some invoices with custom numbers for testing
-    $customInvoices = [
-      [
-        'payment_id' => $payments->random()->id,
-        'invoice_number' => 'INV-2024-001',
-        'pdf_path' => 'invoices/invoice-2024-001.pdf',
-      ],
-      [
-        'payment_id' => $payments->random()->id,
-        'invoice_number' => 'INV-2024-100',
-        'pdf_path' => 'invoices/invoice-2024-100.pdf',
-      ],
-      [
-        'payment_id' => $payments->random()->id,
-        'invoice_number' => 'INV-TEST-001',
-        'pdf_path' => 'invoices/invoice-test-001.pdf',
-      ],
-    ];
+    $user = $payment->user;
+    $payable = $payment->payable;
+    $courseId = $payable instanceof \App\Models\Course ? $payable->id : null;
 
-    foreach ($customInvoices as $invoiceData) {
-      // Check if payment already has an invoice
-      if (!Invoice::where('payment_id', $invoiceData['payment_id'])->exists()) {
-        Invoice::create($invoiceData);
-      }
-    }
+    Invoice::create([
+      'payment_id' => $payment->id,
+      'user_id' => $user?->id,
+      'course_id' => $courseId,
+      'invoice_number' => 'INV-' . now()->format('Ymd') . '-' . strtoupper(\Illuminate\Support\Str::random(6)),
+      'customer_name' => $user?->name ?? 'Guest Customer',
+      'customer_email' => $user?->email ?? 'guest@example.com',
+      'invoice_date' => $payment->paid_at ?? now(),
+      'status' => 'paid',
+      'subtotal' => $payment->amount,
+      'total_amount' => $payment->amount,
+      'currency' => $payment->currency,
+      'payment_method' => 'card',
+      'paid_at' => $payment->paid_at ?? now(),
+      'pdf_path' => 'invoices/invoice-' . $payment->id . '.pdf',
+    ]);
   }
 }
