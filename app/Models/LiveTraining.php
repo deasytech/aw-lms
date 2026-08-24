@@ -15,6 +15,8 @@ class LiveTraining extends Model
         'meeting_link',
         'meeting_id',
         'meeting_password',
+        'provider',
+        'provider_event_id',
         'price',
         'status',
         'max_participants'

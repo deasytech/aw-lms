@@ -24,6 +24,7 @@ use App\Livewire\UserDashboard;
 use Illuminate\Support\Facades\Artisan;
 
 use App\Http\Controllers\CourseInvoiceController;
+use App\Http\Controllers\GoogleCalendarAuthController;
 use App\Http\Controllers\LessonSlideshowController;
 use App\Http\Controllers\PaymentController;
 use App\Models\Course as CourseModel;
@@ -88,6 +89,20 @@ Route::get('seed', function () {
     Artisan::call('db:seed --class=NigerianTaxLaw2026Seeder');
     echo 'database seeded';
 });
+
+// Google Calendar OAuth connect flow for the admin-only Live Training
+// Zoom/Google Meet integration. Only an admin can initiate or complete this.
+Route::get('/admin-tools/google/connect', function (\Illuminate\Http\Request $request) {
+    abort_unless(Auth::check() && Auth::user()->role === 'admin', 403);
+
+    return app(GoogleCalendarAuthController::class)->redirect();
+})->name('google-calendar.connect');
+
+Route::get('/admin-tools/google/callback', function (\Illuminate\Http\Request $request) {
+    abort_unless(Auth::check() && Auth::user()->role === 'admin', 403);
+
+    return app(GoogleCalendarAuthController::class)->callback($request);
+})->name('google-calendar.callback');
 
 // One-off cleanup for the invoice-flow bug where paid courses granted access
 // before payment was confirmed. Defaults to a dry run — pass ?confirm=1 to

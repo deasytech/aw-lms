@@ -5,8 +5,11 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\LiveTrainingResource\Pages;
 use App\Filament\Resources\LiveTrainingResource\RelationManagers;
 use App\Models\LiveTraining;
+use App\Services\GoogleCalendarService;
+use App\Services\ZoomService;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Actions\ActionGroup;
@@ -25,6 +28,50 @@ class LiveTrainingResource extends Resource
     protected static ?int $navigationSort = 1;
 
     protected static ?string $recordTitleAttribute = 'title';
+
+    /**
+     * Create or update the remote Zoom/Google Meet meeting for a training and
+     * persist the returned join details back onto the record.
+     */
+    public static function generateMeeting(LiveTraining $record): array
+    {
+        $isUpdate = filled($record->provider_event_id) || filled($record->meeting_id);
+
+        if ($record->provider === 'zoom') {
+            $service = app(ZoomService::class);
+            $result = $isUpdate ? $service->updateMeeting($record) : $service->createMeeting($record);
+        } elseif ($record->provider === 'google_meet') {
+            $service = app(GoogleCalendarService::class);
+            $result = $isUpdate ? $service->updateEvent($record) : $service->createEvent($record);
+        } else {
+            return ['status' => false, 'message' => 'This training uses a manual meeting link.'];
+        }
+
+        if ($result['status']) {
+            $record->update(collect($result)->only([
+                'meeting_link',
+                'meeting_id',
+                'meeting_password',
+                'provider_event_id',
+            ])->toArray());
+        }
+
+        return $result;
+    }
+
+    /**
+     * Remove the remote Zoom/Google Meet meeting for a training, if one exists.
+     */
+    public static function deleteMeeting(LiveTraining $record): array
+    {
+        if (!in_array($record->provider, ['zoom', 'google_meet']) || (!$record->provider_event_id && !$record->meeting_id)) {
+            return ['status' => true];
+        }
+
+        return $record->provider === 'zoom'
+            ? app(ZoomService::class)->deleteMeeting($record)
+            : app(GoogleCalendarService::class)->deleteEvent($record);
+    }
 
     public static function form(Form $form): Form
     {
@@ -104,19 +151,42 @@ class LiveTrainingResource extends Resource
 
                 Forms\Components\Section::make('Meeting & Access')
                     ->schema([
+                        Forms\Components\Select::make('provider')
+                            ->label('Meeting Provider')
+                            ->options([
+                                'manual' => 'Manual (paste your own link)',
+                                'zoom' => 'Zoom (auto-generated)',
+                                'google_meet' => 'Google Meet (auto-generated)',
+                            ])
+                            ->default('manual')
+                            ->required()
+                            ->live()
+                            ->columnSpanFull(),
+                        Forms\Components\Placeholder::make('google_not_connected_notice')
+                            ->label('')
+                            ->content('Google Calendar is not connected yet. Connect it from the Integrations page before generating a meeting.')
+                            ->extraAttributes(['class' => 'text-danger-600 text-sm'])
+                            ->visible(fn(Forms\Get $get) => $get('provider') === 'google_meet' && !\App\Models\GoogleCalendarToken::query()->exists())
+                            ->columnSpanFull(),
                         Forms\Components\TextInput::make('meeting_link')
                             ->url()
                             ->maxLength(255)
                             ->placeholder('https://zoom.us/j/123456789')
-                            ->helperText('Meeting link for the training'),
+                            ->helperText(fn(Forms\Get $get) => $get('provider') === 'manual' ? 'Meeting link for the training' : 'Auto-generated once you save and click "Generate Meeting"')
+                            ->disabled(fn(Forms\Get $get) => $get('provider') !== 'manual')
+                            ->dehydrated(),
                         Forms\Components\TextInput::make('meeting_id')
                             ->maxLength(255)
                             ->placeholder('123 456 789')
-                            ->helperText('Meeting ID (if applicable)'),
+                            ->helperText('Meeting ID (if applicable)')
+                            ->disabled(fn(Forms\Get $get) => $get('provider') !== 'manual')
+                            ->dehydrated(),
                         Forms\Components\TextInput::make('meeting_password')
                             ->maxLength(255)
                             ->placeholder('Enter password')
-                            ->helperText('Meeting password (if applicable)'),
+                            ->helperText('Meeting password (if applicable)')
+                            ->disabled(fn(Forms\Get $get) => $get('provider') !== 'manual')
+                            ->dehydrated(),
                     ])
                     ->columns(3),
 
@@ -224,6 +294,32 @@ class LiveTrainingResource extends Resource
                 ActionGroup::make([
                     Tables\Actions\ViewAction::make(),
                     Tables\Actions\EditAction::make(),
+                    Tables\Actions\Action::make('generateMeeting')
+                        ->label(fn(LiveTraining $record) => $record->provider_event_id || $record->meeting_id ? 'Regenerate Meeting' : 'Generate Meeting')
+                        ->icon('heroicon-o-video-camera')
+                        ->visible(fn(LiveTraining $record) => in_array($record->provider, ['zoom', 'google_meet']))
+                        ->requiresConfirmation()
+                        ->action(function (LiveTraining $record) {
+                            $result = static::generateMeeting($record);
+
+                            $result['status']
+                                ? Notification::make()->title('Meeting generated successfully')->success()->send()
+                                : Notification::make()->title('Meeting generation failed')->body($result['message'] ?? 'Unknown error')->danger()->send();
+                        }),
+                    Tables\Actions\Action::make('cancelTraining')
+                        ->label('Cancel Training')
+                        ->icon('heroicon-o-x-circle')
+                        ->color('danger')
+                        ->visible(fn(LiveTraining $record) => $record->status !== 'cancelled')
+                        ->requiresConfirmation()
+                        ->action(function (LiveTraining $record) {
+                            $result = static::deleteMeeting($record);
+                            $record->update(['status' => 'cancelled']);
+
+                            $result['status']
+                                ? Notification::make()->title('Training cancelled')->success()->send()
+                                : Notification::make()->title('Training cancelled, but removing the remote meeting failed')->body($result['message'] ?? 'Unknown error')->warning()->send();
+                        }),
                     Tables\Actions\DeleteAction::make(),
                 ])
             ])
