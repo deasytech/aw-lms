@@ -663,11 +663,51 @@
                                     </div>
                                 </div>
                             @empty
-                                <div class="text-center py-5">
-                                    <h4>No courses found</h4>
-                                    <p>Try adjusting your search criteria or filters.</p>
-                                </div>
+                                @if ($liveTrainings->isEmpty())
+                                    <div class="text-center py-5">
+                                        <h4>No courses found</h4>
+                                        <p>Try adjusting your search criteria or filters.</p>
+                                    </div>
+                                @endif
                             @endforelse
+
+                            @if ($liveTrainings->isNotEmpty())
+                                @foreach ($liveTrainings as $training)
+                                    <div class="course-list-item" style="cursor: pointer;"
+                                        onclick="window.location.href='{{ route('live-trainings.show', $training->id) }}'">
+                                        <div class="course-list-item__thumb">
+                                            {{ $training->title }}
+                                        </div>
+                                        <div class="course-list-item__content">
+                                            <div class="course-list-item__subject">
+                                                Live Training
+                                            </div>
+                                            <div class="course-list-item__details">
+                                                <div class="course-list-item__detail">
+                                                    <strong>Starts:</strong>
+                                                    <span>{{ $training->start_time?->format('M d, Y g:i A') }}</span>
+                                                </div>
+                                                <div class="course-list-item__detail">
+                                                    <strong>Duration:</strong>
+                                                    <span>{{ $training->duration ? $training->duration . ' min' : 'N/A' }}</span>
+                                                </div>
+                                                <div class="course-list-item__detail">
+                                                    <strong>Fee:</strong>
+                                                    <span>{{ $training->price > 0 ? '₦' . number_format($training->price, 0) : 'Free' }}</span>
+                                                </div>
+                                            </div>
+                                            <div class="course-list-item__actions" onclick="event.stopPropagation();">
+                                                <div></div>
+                                                <a href="{{ route('live-trainings.show', $training->id) }}"
+                                                    class="course-list-btn course-list-btn--primary">
+                                                    <i class="fa-solid fa-video"></i>
+                                                    View &amp; Register
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            @endif
                         </div>
 
                         <!-- Pagination -->

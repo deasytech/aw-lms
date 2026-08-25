@@ -83,6 +83,10 @@ class Courses extends Component
             ->values()
             ->toArray();
 
+        if (\App\Models\LiveTraining::whereIn('status', ['upcoming', 'in_progress'])->exists()) {
+            $this->categories[] = 'Live Training';
+        }
+
         $this->courseCategories = Course::published()
             ->select('category', 'sub_category')
             ->whereNotNull('category')
@@ -267,6 +271,26 @@ class Courses extends Component
         }
 
         return $query->paginate(9);
+    }
+
+    /**
+     * Live Trainings shown alongside courses, gated by the same category
+     * filter: visible by default (no filter applied) or when "Live Training"
+     * is one of the selected categories.
+     */
+    public function getLiveTrainingsProperty()
+    {
+        if (!empty($this->selectedCategories) && !in_array('Live Training', $this->selectedCategories)) {
+            return collect();
+        }
+
+        $query = \App\Models\LiveTraining::whereIn('status', ['upcoming', 'in_progress']);
+
+        if (!empty($this->search)) {
+            $query->where('title', 'like', '%' . $this->search . '%');
+        }
+
+        return $query->orderBy('start_time')->get();
     }
 
     public function enrollInCourse($courseId)
@@ -462,6 +486,7 @@ class Courses extends Component
     {
         return view('livewire.courses.courses', [
             'courses' => $this->courses,
+            'liveTrainings' => $this->liveTrainings,
             'totalCourses' => Course::published()->count(),
         ]);
     }

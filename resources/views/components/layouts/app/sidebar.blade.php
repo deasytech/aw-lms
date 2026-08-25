@@ -38,6 +38,10 @@
                 wire:navigate>
                 {{ __('My Courses') }}
             </flux:sidebar.item>
+            <flux:sidebar.item icon="video-camera" :href="route('my-live-trainings')"
+                :current="request()->routeIs('my-live-trainings')" wire:navigate>
+                {{ __('My Live Trainings') }}
+            </flux:sidebar.item>
             <flux:sidebar.item icon="document-text" :href="route('my-invoices')"
                 :current="request()->routeIs('my-invoices')" wire:navigate>
                 {{ __('My Invoices') }}

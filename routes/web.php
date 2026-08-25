@@ -54,6 +54,8 @@ Route::get('consultancy', Consultancy::class)->name('consultancy.index');
 Route::get('contact-us', Contact::class)->name('contact');
 Route::get('register-course', CourseRegistration::class)->name('course.register');
 
+Route::get('live-trainings/{liveTraining}', \App\Livewire\LiveTrainings\LiveTrainingDetail::class)->name('live-trainings.show');
+
 Route::get('dashboard', UserDashboard::class)
     ->middleware(['auth', 'verified', 'pending.enrollment'])
     ->name('dashboard');
@@ -69,6 +71,10 @@ Route::get('my-invoices', \App\Livewire\MyInvoices::class)
 Route::get('my-certificates', \App\Livewire\MyCertificates::class)
     ->middleware(['auth', 'verified'])
     ->name('my-certificates');
+
+Route::get('my-live-trainings', \App\Livewire\MyLiveTrainings::class)
+    ->middleware(['auth', 'verified'])
+    ->name('my-live-trainings');
 
 Route::get('generate', function () {
     Artisan::call('storage:link');

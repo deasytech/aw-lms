@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Invoice;
+use App\Models\LiveTraining;
+use App\Models\LiveTrainingRegistration;
 use App\Models\Payment;
 use App\Models\User;
 use App\Services\PaystackService;
@@ -186,6 +188,10 @@ class PaymentController extends Controller
       'verified' => $verified,
     ]);
 
+    if ($payment && $payment->payable_type === LiveTraining::class) {
+      return $this->handleLiveTrainingPaymentCallback($payment, $verified, $reference);
+    }
+
     if ($verified) {
       if ($payment && $payment->user_id && $payment->payable_id) {
         $enrollment = Enrollment::firstOrCreate(
@@ -249,6 +255,58 @@ class PaymentController extends Controller
 
       return redirect()->route('courses.index')->with('error', 'Payment verification failed. Please contact support if you believe this is an error.');
     }
+  }
+
+  /**
+   * Handle the payment callback for a Live Training purchase: register the
+   * user for the session once payment is verified.
+   */
+  protected function handleLiveTrainingPaymentCallback(Payment $payment, bool $verified, string $reference)
+  {
+    $training = LiveTraining::find($payment->payable_id);
+
+    if (!$verified) {
+      Log::warning('Live training payment verification failed', [
+        'reference' => $reference,
+        'live_training_id' => $payment->payable_id,
+      ]);
+
+      return $training
+        ? redirect()->route('live-trainings.show', $training->id)->with('error', 'Payment verification failed. Please contact support if you believe this is an error.')
+        : redirect()->route('courses.index')->with('error', 'Payment verification failed. Please contact support if you believe this is an error.');
+    }
+
+    if ($training && $payment->user_id) {
+      $registration = LiveTrainingRegistration::firstOrCreate(
+        [
+          'live_training_id' => $training->id,
+          'user_id' => $payment->user_id,
+        ],
+        [
+          'payment_id' => $payment->id,
+          'attendance_status' => 'registered',
+        ],
+      );
+
+      if (!$registration->payment_id) {
+        $registration->update(['payment_id' => $payment->id]);
+      }
+
+      Log::info('Live training registration ensured after successful payment', [
+        'reference' => $reference,
+        'registration_id' => $registration->id,
+        'user_id' => $payment->user_id,
+        'live_training_id' => $training->id,
+      ]);
+    }
+
+    if ($training) {
+      return redirect()->route('live-trainings.show', $training->id)
+        ->with('success', 'Payment completed successfully! You are now registered for this live training.');
+    }
+
+    return redirect()->route('courses.index')
+      ->with('success', 'Payment completed successfully!');
   }
 
   /**
