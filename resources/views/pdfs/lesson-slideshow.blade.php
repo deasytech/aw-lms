@@ -52,7 +52,10 @@
         }
 
         .slide-content img {
+            display: block;
             max-width: 100%;
+            max-height: 620px;
+            margin: 0 auto;
         }
     </style>
 </head>
@@ -63,7 +66,9 @@
                 <h1 class="slide-title">{{ $slide['title'] }}</h1>
             @endif
             <div class="slide-content">
-                {!! $slide['content'] ?? '' !!}
+                @if (!empty($slide['content_image']))
+                    <img src="{{ $slide['content_image'] }}" alt="{{ $slide['title'] ?? '' }}">
+                @endif
             </div>
         </div>
     @endforeach
