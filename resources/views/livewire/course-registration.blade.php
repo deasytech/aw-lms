@@ -149,7 +149,7 @@
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">Organization/Company Name <span
-                                                class="text-danger">*</span></label>
+                                                class="text-muted">(optional)</span></label>
                                         <input type="text"
                                             class="form-control @error('organization') is-invalid @enderror"
                                             wire:model="organization" placeholder="Your organization name">
