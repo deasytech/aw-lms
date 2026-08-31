@@ -369,9 +369,9 @@
             </div>
             @if (
                 $search ||
-                    count($selectedCategories) > 0 ||
-                    count($selectedDeliveryTypes) > 0 ||
-                    count($selectedSubCategories) > 0 ||
+                    $selectedCategory ||
+                    $selectedDeliveryType ||
+                    $selectedSubCategory ||
                     $selectedLanguage ||
                     $selectedLevel ||
                     $priceMin ||
@@ -381,14 +381,14 @@
                     @if ($search)
                         <span class="filter-tag">Search: "{{ $search }}"</span>
                     @endif
-                    @if (count($selectedCategories) > 0)
-                        <span class="filter-tag">Categories: {{ implode(', ', $selectedCategories) }}</span>
+                    @if ($selectedCategory)
+                        <span class="filter-tag">Category: {{ $selectedCategory }}</span>
                     @endif
-                    @if (count($selectedDeliveryTypes) > 0)
-                        <span class="filter-tag">Delivery Types: {{ implode(', ', $selectedDeliveryTypes) }}</span>
+                    @if ($selectedDeliveryType)
+                        <span class="filter-tag">Delivery Type: {{ $selectedDeliveryType }}</span>
                     @endif
-                    @if (count($selectedSubCategories) > 0)
-                        <span class="filter-tag">Subject Areas: {{ implode(', ', $selectedSubCategories) }}</span>
+                    @if ($selectedSubCategory)
+                        <span class="filter-tag">Subject Area: {{ $selectedSubCategory }}</span>
                     @endif
                     @if ($selectedLanguage)
                         <span class="filter-tag">Language: {{ $selectedLanguage }}</span>
@@ -418,12 +418,22 @@
                             </div>
                             <div class="sidebar-widget-list">
                                 <ul>
+                                    <li>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" value=""
+                                                id="category-all" name="category"
+                                                wire:model.live="selectedCategory">
+                                            <label class="form-check-label" for="category-all">
+                                                All
+                                            </label>
+                                        </div>
+                                    </li>
                                     @foreach ($categories as $category)
                                         <li>
                                             <div class="form-check">
-                                                <input class="form-check-input" type="checkbox"
+                                                <input class="form-check-input" type="radio"
                                                     value="{{ $category }}" id="category-{{ $loop->index }}"
-                                                    wire:model.live="selectedCategories">
+                                                    name="category" wire:model.live="selectedCategory">
                                                 <label class="form-check-label" for="category-{{ $loop->index }}">
                                                     {{ $category }}
                                                 </label>
@@ -441,12 +451,22 @@
                             </div>
                             <div class="sidebar-widget-list">
                                 <ul>
+                                    <li>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" value=""
+                                                id="delivery-type-all" name="delivery_type"
+                                                wire:model.live="selectedDeliveryType">
+                                            <label class="form-check-label" for="delivery-type-all">
+                                                All
+                                            </label>
+                                        </div>
+                                    </li>
                                     @foreach (\App\Livewire\Courses\Courses::DELIVERY_TYPE_OPTIONS as $deliveryType)
                                         <li>
                                             <div class="form-check">
-                                                <input class="form-check-input" type="checkbox"
+                                                <input class="form-check-input" type="radio"
                                                     value="{{ $deliveryType }}" id="delivery-type-{{ $loop->index }}"
-                                                    wire:model.live="selectedDeliveryTypes">
+                                                    name="delivery_type" wire:model.live="selectedDeliveryType">
                                                 <label class="form-check-label"
                                                     for="delivery-type-{{ $loop->index }}">
                                                     {{ $deliveryType }}
@@ -465,13 +485,23 @@
                             </div>
                             <div class="sidebar-widget-list">
                                 <ul>
+                                    <li>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" value=""
+                                                id="sub-category-all" name="sub_category"
+                                                wire:model.live="selectedSubCategory">
+                                            <label class="form-check-label" for="sub-category-all">
+                                                All
+                                            </label>
+                                        </div>
+                                    </li>
                                     @foreach ($subCategories as $subCategory)
                                         <li>
                                             <div class="form-check">
-                                                <input class="form-check-input" type="checkbox"
+                                                <input class="form-check-input" type="radio"
                                                     value="{{ $subCategory }}"
                                                     id="sub-category-{{ $loop->index }}"
-                                                    wire:model.live="selectedSubCategories">
+                                                    name="sub_category" wire:model.live="selectedSubCategory">
                                                 <label class="form-check-label"
                                                     for="sub-category-{{ $loop->index }}">
                                                     {{ $subCategory }}
@@ -530,7 +560,7 @@
 
                         <!-- Loading State -->
                         <div wire:loading
-                            wire:target="search,sortBy,selectedCategories,selectedDeliveryTypes,selectedSubCategories,selectedLanguage,selectedLevel,priceMin,priceMax,resetFilters,previousPage,nextPage,gotoPage"
+                            wire:target="search,sortBy,selectedCategory,selectedDeliveryType,selectedSubCategory,selectedLanguage,selectedLevel,priceMin,priceMax,resetFilters,previousPage,nextPage,gotoPage"
                             class="text-center py-4">
                             <div class="spinner-border text-primary" role="status">
                                 <span class="visually-hidden">Loading...</span>
@@ -539,7 +569,7 @@
 
                         <!-- Courses List -->
                         <div wire:loading.remove
-                            wire:target="search,sortBy,selectedCategories,selectedDeliveryTypes,selectedSubCategories,selectedLanguage,selectedLevel,priceMin,priceMax,resetFilters,previousPage,nextPage,gotoPage">
+                            wire:target="search,sortBy,selectedCategory,selectedDeliveryType,selectedSubCategory,selectedLanguage,selectedLevel,priceMin,priceMax,resetFilters,previousPage,nextPage,gotoPage">
                             @forelse($courses as $course)
                                 <div class="course-list-item" style="cursor: pointer;"
                                     onclick="window.location.href='{{ route('courses.view', $course->slug) }}'">

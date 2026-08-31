@@ -34,13 +34,13 @@ class Courses extends Component
     public $search = '';
 
     #[Url(as: 'category', keep: true, history: true)]
-    public $selectedCategories = [];
+    public $selectedCategory = '';
 
     #[Url(as: 'delivery_type', keep: true, history: true)]
-    public $selectedDeliveryTypes = [];
+    public $selectedDeliveryType = '';
 
     #[Url(as: 'sub_category', keep: true, history: true)]
-    public $selectedSubCategories = [];
+    public $selectedSubCategory = '';
 
     public $selectedLevel = '';
     public $selectedLanguage = '';
@@ -69,11 +69,6 @@ class Courses extends Component
 
     public function mount()
     {
-        // Ensure filter properties are arrays (handle URL string conversion)
-        $this->selectedCategories = $this->ensureArray($this->selectedCategories);
-        $this->selectedDeliveryTypes = $this->ensureArray($this->selectedDeliveryTypes);
-        $this->selectedSubCategories = $this->ensureArray($this->selectedSubCategories);
-
         // Initialize filter options from database
         $this->categories = Course::published()
             ->select('category')
@@ -137,38 +132,22 @@ class Courses extends Component
             ->toArray();
     }
 
-    /**
-     * Ensure a value is an array (handles URL parameter conversion)
-     */
-    private function ensureArray($value): array
-    {
-        if (is_array($value)) {
-            return $value;
-        }
-
-        if (is_string($value) && !empty($value)) {
-            return [$value];
-        }
-
-        return [];
-    }
-
     public function updatingSearch()
     {
         $this->resetPage();
     }
 
-    public function updatingSelectedCategories()
+    public function updatingSelectedCategory()
     {
         $this->resetPage();
     }
 
-    public function updatingSelectedSubCategories()
+    public function updatingSelectedSubCategory()
     {
         $this->resetPage();
     }
 
-    public function updatingSelectedDeliveryTypes()
+    public function updatingSelectedDeliveryType()
     {
         $this->resetPage();
     }
@@ -187,9 +166,9 @@ class Courses extends Component
     {
         $this->reset([
             'search',
-            'selectedCategories',
-            'selectedDeliveryTypes',
-            'selectedSubCategories',
+            'selectedCategory',
+            'selectedDeliveryType',
+            'selectedSubCategory',
             'selectedLevel',
             'selectedLanguage',
             'priceMin',
@@ -209,19 +188,19 @@ class Courses extends Component
             $query->search($this->search);
         }
 
-        // Apply category filter - multiple categories
-        if (!empty($this->selectedCategories)) {
-            $query->whereIn('category', $this->selectedCategories);
+        // Apply category filter
+        if (!empty($this->selectedCategory)) {
+            $query->where('category', $this->selectedCategory);
         }
 
-        // Apply delivery type filter - multiple delivery types
-        if (!empty($this->selectedDeliveryTypes)) {
-            $query->whereIn('delivery_type', $this->selectedDeliveryTypes);
+        // Apply delivery type filter
+        if (!empty($this->selectedDeliveryType)) {
+            $query->where('delivery_type', $this->selectedDeliveryType);
         }
 
-        // Apply sub category filter - multiple sub categories
-        if (!empty($this->selectedSubCategories)) {
-            $query->whereIn('sub_category', $this->selectedSubCategories);
+        // Apply sub category filter
+        if (!empty($this->selectedSubCategory)) {
+            $query->where('sub_category', $this->selectedSubCategory);
         }
 
         // Apply level filter
@@ -276,11 +255,11 @@ class Courses extends Component
     /**
      * Live Trainings shown alongside courses, gated by the same category
      * filter: visible by default (no filter applied) or when "Live Training"
-     * is one of the selected categories.
+     * is the selected category.
      */
     public function getLiveTrainingsProperty()
     {
-        if (!empty($this->selectedCategories) && !in_array('Live Training', $this->selectedCategories)) {
+        if (!empty($this->selectedCategory) && $this->selectedCategory !== 'Live Training') {
             return collect();
         }
 
