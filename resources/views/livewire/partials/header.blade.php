@@ -82,7 +82,7 @@
                                 </li>
                                 <li>
                                     <i class="fa-solid fa-phone-volume"></i>
-                                    <a href="tel:+2347035571646">+234 703 557 1646</a>
+                                    <a class="js-tel-link" href="tel:+2347035571646">+234 703 557 1646</a>
                                 </li>
                             </ul>
                         </div>
@@ -170,3 +170,15 @@
         </div>
     </div>
 </header>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('a.js-tel-link').forEach(function (link) {
+            link.addEventListener('click', function (event) {
+                if (window.matchMedia('(min-width: 768px)').matches) {
+                    event.preventDefault();
+                }
+            });
+        });
+    });
+</script>
