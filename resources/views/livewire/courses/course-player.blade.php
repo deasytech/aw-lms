@@ -1,9 +1,16 @@
-<div class="flex h-screen overflow-hidden bg-white" x-data="{ sidebarOpen: true }"
+<div class="flex h-screen overflow-hidden bg-white" x-data="{ sidebarOpen: window.matchMedia('(min-width: 768px)').matches }"
     style="font-family: 'Instrument Sans', sans-serif;">
+
+    {{-- Mobile drawer backdrop --}}
+    <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false"
+        x-transition:enter="transition-opacity ease-out duration-200" x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100" x-transition:leave="transition-opacity ease-in duration-150"
+        x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+        class="fixed inset-0 bg-black/40 z-30 md:hidden"></div>
 
     {{-- ===== LEFT SIDEBAR: Course Navigation ===== --}}
     <aside
-        class="w-[360px] min-w-[360px] border-r border-gray-200 bg-white flex flex-col overflow-hidden transition-all duration-300"
+        class="fixed md:static inset-y-0 left-0 z-40 w-[85%] max-w-[360px] md:w-[360px] md:min-w-[360px] border-r border-gray-200 bg-white flex flex-col overflow-hidden shadow-xl md:shadow-none transition-all duration-300"
         x-show="sidebarOpen" x-cloak>
 
         {{-- Course Title + Progress --}}
@@ -37,6 +44,7 @@
             @if ($course->intro_video)
                 <div wire:key="intro-video" class="border-b border-gray-100">
                     <button wire:click="selectIntroVideo"
+                        @click="if (!window.matchMedia('(min-width: 768px)').matches) sidebarOpen = false"
                         class="w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-gray-50
                         {{ $showingIntroVideo ? 'bg-amber-50' : '' }}">
                         <div
@@ -156,6 +164,7 @@
                                     @else
                                         {{-- Unlocked lesson (clickable) --}}
                                         <button wire:click="selectLesson({{ $lesson->id }})"
+                                            @click="if (!window.matchMedia('(min-width: 768px)').matches) sidebarOpen = false"
                                             class="w-full flex items-start gap-3 px-4 py-2 pl-[50px] text-left hover:bg-gray-50 transition-colors
                                         {{ $isCurrent ? 'bg-amber-50' : '' }}">
                                             <div
@@ -238,6 +247,7 @@
                                             </div>
                                         @else
                                             <button wire:click="selectQuiz({{ $quiz->id }})"
+                                                @click="if (!window.matchMedia('(min-width: 768px)').matches) sidebarOpen = false"
                                                 class="w-full flex items-start gap-3 px-4 py-2 pl-[50px] text-left hover:bg-amber-50 transition-colors {{ $isQuizActive ? 'bg-amber-50' : '' }}">
                                                 <div
                                                     class="relative z-10 mt-1 shrink-0 w-[14px] h-[14px] rounded-full border-2 flex items-center justify-center
@@ -285,9 +295,27 @@
     </aside>
 
     {{-- ===== MAIN CONTENT AREA ===== --}}
-    <div class="flex-1 flex flex-col overflow-hidden">
-        {{-- Dark Navigation Bar --}}
-        <div class="bg-[#334155] flex items-center px-5 py-2.5 shrink-0" x-show="sidebarOpen" x-cloak>
+    <div class="flex-1 flex flex-col overflow-hidden min-w-0">
+        {{-- Mobile Top Bar (always visible) --}}
+        <div class="md:hidden flex items-center gap-1 bg-[#334155] px-2 py-2.5 shrink-0">
+            <button @click="sidebarOpen = !sidebarOpen"
+                class="flex items-center justify-center w-9 h-9 rounded-lg text-white hover:bg-white/10 transition-colors shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+            <span class="flex-1 text-white text-sm font-semibold truncate text-center px-1">{{ $course->title }}</span>
+            <a href="{{ route('my-courses') }}"
+                class="flex items-center justify-center w-9 h-9 rounded-lg text-white hover:bg-white/10 transition-colors shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+            </a>
+        </div>
+
+        {{-- Dark Navigation Bar (desktop) --}}
+        <div class="hidden md:flex bg-[#334155] items-center px-5 py-2.5 shrink-0" x-show="sidebarOpen" x-cloak>
             <a href="{{ route('my-courses') }}"
                 class="flex items-center gap-1.5 text-sm text-white hover:text-gray-300 transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -302,10 +330,10 @@
         </div>
 
         {{-- Content Body --}}
-        <div class="flex-1 flex gap-3 overflow-hidden transition-all duration-300"
-            :class="sidebarOpen ? 'p-3 bg-gray-100' : 'p-0 bg-white'">
-            <div class="flex-1 bg-white flex flex-col overflow-hidden min-w-0 transition-all duration-300"
-                :class="sidebarOpen ? 'rounded-lg shadow-sm border border-gray-100' : 'border-0'">
+        <div class="flex-1 flex gap-3 overflow-hidden transition-all duration-300 p-0 bg-white"
+            :class="sidebarOpen ? 'md:p-3 md:bg-gray-100' : 'md:p-0 md:bg-white'">
+            <div class="flex-1 bg-white flex flex-col overflow-hidden min-w-0 transition-all duration-300 border-0"
+                :class="sidebarOpen ? 'md:rounded-lg md:shadow-sm md:border md:border-gray-100' : 'md:border-0'">
 
                 @if ($showingIntroVideo)
                     {{-- Intro Video Header --}}
@@ -346,7 +374,7 @@
                 @elseif ($showingCompletion)
                     {{-- Course Completion / Certificate --}}
                     <div class="flex-1 overflow-y-auto">
-                        <div class="max-w-2xl mx-auto px-6 py-12 flex flex-col items-center text-center gap-6">
+                        <div class="max-w-2xl mx-auto px-4 sm:px-6 py-12 flex flex-col items-center text-center gap-6">
                             <div
                                 class="w-20 h-20 rounded-2xl bg-green-50 border-2 border-green-200 flex items-center justify-center">
                                 <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor"
@@ -492,7 +520,7 @@
 
                         {{-- ── INTRO STAGE ── --}}
                         <div x-show="stage === 'intro'"
-                            class="max-w-2xl mx-auto px-6 py-10 flex flex-col items-center text-center gap-6">
+                            class="max-w-2xl mx-auto px-4 sm:px-6 py-10 flex flex-col items-center text-center gap-6">
                             <div
                                 class="w-20 h-20 rounded-2xl bg-amber-50 border-2 border-amber-200 flex items-center justify-center">
                                 <svg class="w-10 h-10 text-amber-500" fill="none" stroke="currentColor"
@@ -532,17 +560,17 @@
                                 </div>
                             @endif
 
-                            <div class="w-full grid grid-cols-3 gap-3">
-                                <div class="bg-gray-50 border border-gray-100 rounded-xl p-4">
-                                    <p class="text-2xl font-bold text-gray-900">{{ $quizQuestions->count() }}</p>
+                            <div class="w-full grid grid-cols-3 gap-2 sm:gap-3">
+                                <div class="bg-gray-50 border border-gray-100 rounded-xl p-2.5 sm:p-4">
+                                    <p class="text-lg sm:text-2xl font-bold text-gray-900">{{ $quizQuestions->count() }}</p>
                                     <p class="text-xs text-gray-500 mt-0.5">Questions</p>
                                 </div>
-                                <div class="bg-gray-50 border border-gray-100 rounded-xl p-4">
-                                    <p class="text-2xl font-bold text-gray-900">{{ $activeQuiz->passing_score }}%</p>
+                                <div class="bg-gray-50 border border-gray-100 rounded-xl p-2.5 sm:p-4">
+                                    <p class="text-lg sm:text-2xl font-bold text-gray-900">{{ $activeQuiz->passing_score }}%</p>
                                     <p class="text-xs text-gray-500 mt-0.5">Pass Score</p>
                                 </div>
-                                <div class="bg-gray-50 border border-gray-100 rounded-xl p-4">
-                                    <p class="text-2xl font-bold text-gray-900">
+                                <div class="bg-gray-50 border border-gray-100 rounded-xl p-2.5 sm:p-4">
+                                    <p class="text-lg sm:text-2xl font-bold text-gray-900">
                                         {{ $activeQuiz->time_limit ? $activeQuiz->time_limit . 'm' : '∞' }}</p>
                                     <p class="text-xs text-gray-500 mt-0.5">Time Limit</p>
                                 </div>
@@ -571,7 +599,7 @@
                         </div>
 
                         {{-- ── TAKING STAGE ── --}}
-                        <div x-show="stage === 'taking'" class="max-w-2xl mx-auto px-6 py-8 space-y-6">
+                        <div x-show="stage === 'taking'" class="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-6">
                             <template x-for="(q, idx) in questions" :key="q.id">
                                 <div class="border border-gray-200 rounded-xl overflow-hidden">
                                     {{-- Question header --}}
@@ -614,7 +642,7 @@
                         </div>
 
                         {{-- ── RESULTS STAGE ── --}}
-                        <div x-show="stage === 'results'" class="max-w-2xl mx-auto px-6 py-8 space-y-6">
+                        <div x-show="stage === 'results'" class="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-6">
 
                             {{-- Score card --}}
                             <div :class="passed ? 'bg-green-50 border-green-200' : 'bg-amber-50 border-amber-200'"
@@ -673,7 +701,7 @@
                             </template>
 
                             {{-- Actions --}}
-                            <div class="pb-8 flex items-center justify-between gap-3">
+                            <div class="pb-8 flex flex-wrap items-center justify-between gap-3">
                                 <button @click="retry()"
                                     class="border border-gray-300 text-gray-700 text-sm font-semibold px-6 py-2.5 rounded-lg hover:bg-gray-50 transition-colors">
                                     Retry Quiz
@@ -712,7 +740,7 @@
                             </span>
                         @endif
                         <button @click="sidebarOpen = !sidebarOpen"
-                            class="flex items-center justify-center w-8 h-8 rounded-lg border border-gray-200 text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors shrink-0 cursor-pointer"
+                            class="hidden md:flex items-center justify-center w-8 h-8 rounded-lg border border-gray-200 text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors shrink-0 cursor-pointer"
                             :title="sidebarOpen ? 'Expand' : 'Collapse'">
                             <svg x-show="sidebarOpen" class="w-4 h-4" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
@@ -789,7 +817,7 @@
                                     default => ucwords(str_replace('_', ' ', $content->type)),
                                 };
                             @endphp
-                            <div class="px-6 py-5 border-b border-gray-50">
+                            <div class="px-4 sm:px-6 py-5 border-b border-gray-50">
                                 <h5
                                     class="inline-block text-base font-bold text-gray-900 mb-3 pb-1 border-b-2 border-amber-400">
                                     {{ $content->title ?: $sectionLabel }}
@@ -806,7 +834,7 @@
 
                         {{-- Lesson Notes PDF Flipbook --}}
                         @if ($activeLesson->lesson_notes)
-                            <div class="px-6 py-5 border-b border-gray-50"
+                            <div class="px-4 sm:px-6 py-5 border-b border-gray-50"
                                 wire:key="lesson-notes-{{ $activeLesson->id }}">
                                 <h5
                                     class="inline-block text-base font-bold text-gray-900 mb-4 pb-1 border-b-2 border-amber-400">
@@ -842,7 +870,7 @@
                                     </div>
 
                                     {{-- Navigation controls --}}
-                                    <div x-show="totalPages > 0" class="flex items-center gap-4">
+                                    <div x-show="totalPages > 0" class="flex flex-wrap items-center gap-3">
                                         <button @click="prevPage()" :disabled="currentPage <= 1 || rendering"
                                             class="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition-colors">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor"
@@ -886,7 +914,7 @@
 
                         {{-- Lesson Slideshow --}}
                         @if (!empty($activeLesson->slideshow))
-                            <div class="px-6 py-5 border-b border-gray-50"
+                            <div class="px-4 sm:px-6 py-5 border-b border-gray-50"
                                 wire:key="slideshow-{{ $activeLesson->id }}">
                                 <div class="flex items-center justify-between mb-4">
                                     <h5
@@ -910,7 +938,7 @@
 
                                         {{-- Slide wrapper --}}
                                         <div class="relative rounded-lg overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.15)] bg-white border border-gray-200 mx-auto"
-                                            :class="expanded ? 'w-full max-w-5xl h-[75vh]' : 'w-full max-w-3xl h-[520px]'">
+                                            :class="expanded ? 'w-full max-w-5xl h-[75vh]' : 'w-full max-w-3xl h-[320px] sm:h-[420px] md:h-[520px]'">
                                             {{-- Slide number badge + expand toggle --}}
                                             <div class="absolute top-3 right-3 z-10 flex items-center gap-2">
                                                 <div
@@ -956,7 +984,7 @@
                                         </div>
 
                                         {{-- Navigation controls --}}
-                                        <div class="flex items-center gap-4">
+                                        <div class="flex flex-wrap items-center gap-3">
                                             <button @click="currentSlide = Math.max(1, currentSlide - 1)"
                                                 :disabled="currentSlide <= 1"
                                                 class="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition-colors">
@@ -998,7 +1026,7 @@
 
                     {{-- Fixed bottom navigation --}}
                     <div
-                        class="shrink-0 border-t border-gray-200 bg-white px-5 py-3 flex items-center justify-between">
+                        class="shrink-0 border-t border-gray-200 bg-white px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
                         @if ($isCurrentLessonCompleted)
                             <button wire:click="markCurrentLessonIncomplete"
                                 class="text-xs font-semibold border border-gray-300 rounded px-4 py-2 text-gray-600 hover:bg-gray-50 hover:border-gray-400 transition-colors tracking-wide">
