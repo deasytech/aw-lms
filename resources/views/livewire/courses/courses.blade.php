@@ -672,9 +672,10 @@
                                                 @endif
                                                 @if ($course->category === 'Bespoke Courses')
                                                     <a href="tel:+2347035571646"
-                                                        class="course-list-btn course-list-btn--secondary">
+                                                        class="course-list-btn course-list-btn--secondary js-tel-link">
                                                         <i class="fa-solid fa-phone-volume"></i>
-                                                        Give us a Call
+                                                        <span class="d-md-none">Give us a Call</span>
+                                                        <span class="d-none d-md-inline">+234 703 557 1646</span>
                                                     </a>
                                                 @endif
                                                 @if ($course->category === 'Calendar Courses')

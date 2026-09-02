@@ -152,6 +152,17 @@ class Courses extends Component
         $this->resetPage();
     }
 
+    public function updatedSelectedDeliveryType()
+    {
+        $this->selectedCategory = '';
+    }
+
+    public function updatedSelectedSubCategory()
+    {
+        $this->selectedCategory = '';
+        $this->selectedDeliveryType = '';
+    }
+
     public function updatingSelectedLevel()
     {
         $this->resetPage();
