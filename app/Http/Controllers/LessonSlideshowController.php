@@ -25,7 +25,25 @@ class LessonSlideshowController extends Controller
                 $mimeType = $disk->mimeType($path);
 
                 if (str_starts_with($mimeType, 'image/')) {
-                    $slide['content_image'] = 'data:' . $mimeType . ';base64,' . base64_encode($disk->get($path));
+                    $imageData = $disk->get($path);
+
+                    try {
+                        $imagick = new \Imagick();
+                        $imagick->readImageBlob($imageData);
+
+                        if (method_exists($imagick, 'autoOrient')) {
+                            $imagick->autoOrient();
+                        } else {
+                            $imagick->autoOrientImage();
+                        }
+
+                        $imageData = $imagick->getImageBlob();
+                        $imagick->destroy();
+                    } catch (\ImagickException) {
+                        // Fall back to the original bytes if orientation correction fails.
+                    }
+
+                    $slide['content_image'] = 'data:' . $mimeType . ';base64,' . base64_encode($imageData);
                 }
             }
 

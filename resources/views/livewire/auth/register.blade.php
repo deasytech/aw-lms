@@ -31,6 +31,28 @@
                 placeholder="email@example.com"
             />
 
+            <!-- Phone Number -->
+            <flux:input
+                name="phone"
+                :label="__('Phone number')"
+                :value="old('phone')"
+                type="tel"
+                required
+                autocomplete="tel"
+                :placeholder="__('Phone number')"
+            />
+
+            <!-- Company -->
+            <flux:input
+                name="company"
+                :label="__('Company')"
+                :badge="__('Optional')"
+                :value="old('company')"
+                type="text"
+                autocomplete="organization"
+                :placeholder="__('Company name')"
+            />
+
             <!-- Password -->
             <flux:input
                 name="password"
