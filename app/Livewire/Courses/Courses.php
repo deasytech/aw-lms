@@ -152,15 +152,25 @@ class Courses extends Component
         $this->resetPage();
     }
 
-    public function updatedSelectedDeliveryType()
+    public function updatedSelectedCategory($value)
     {
-        $this->selectedCategory = '';
+        if (!empty($value)) {
+            $this->resetOtherFilters('selectedCategory');
+        }
     }
 
-    public function updatedSelectedSubCategory()
+    public function updatedSelectedDeliveryType($value)
     {
-        $this->selectedCategory = '';
-        $this->selectedDeliveryType = '';
+        if (!empty($value)) {
+            $this->resetOtherFilters('selectedDeliveryType');
+        }
+    }
+
+    public function updatedSelectedSubCategory($value)
+    {
+        if (!empty($value)) {
+            $this->resetOtherFilters('selectedSubCategory');
+        }
     }
 
     public function updatingSelectedLevel()
@@ -168,9 +178,44 @@ class Courses extends Component
         $this->resetPage();
     }
 
+    public function updatedSelectedLevel($value)
+    {
+        if (!empty($value)) {
+            $this->resetOtherFilters('selectedLevel');
+        }
+    }
+
     public function updatingSelectedLanguage()
     {
         $this->resetPage();
+    }
+
+    public function updatedSelectedLanguage($value)
+    {
+        if (!empty($value)) {
+            $this->resetOtherFilters('selectedLanguage');
+        }
+    }
+
+    /**
+     * Reset every side filter group back to "All" except the one just selected,
+     * so only one filter group is active at a time.
+     */
+    private function resetOtherFilters(string $except)
+    {
+        $filters = [
+            'selectedCategory',
+            'selectedDeliveryType',
+            'selectedSubCategory',
+            'selectedLevel',
+            'selectedLanguage',
+        ];
+
+        foreach ($filters as $filter) {
+            if ($filter !== $except) {
+                $this->$filter = '';
+            }
+        }
     }
 
     public function resetFilters()
