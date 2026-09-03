@@ -139,6 +139,91 @@
             }
         }
 
+        .course-share {
+            position: relative;
+            display: inline-block;
+        }
+
+        .course-share__panel {
+            position: absolute;
+            bottom: calc(100% + 12px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: 280px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+            padding: 16px;
+            z-index: 20;
+        }
+
+        .course-share__panel::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 8px solid transparent;
+            border-top-color: #ffffff;
+        }
+
+        .course-share__link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .course-share__link input {
+            flex: 1;
+            min-width: 0;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 13px;
+            color: #525155;
+        }
+
+        .course-share__link button {
+            flex-shrink: 0;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: var(--theme-color3, #ffbb10);
+            color: #ffffff;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .course-share__link button.is-copied {
+            background: #28a745;
+        }
+
+        .course-share__socials {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .course-share__socials a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f5f5f5;
+            color: #525155;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .course-share__socials a:hover {
+            background: var(--theme-color3, #ffbb10);
+            color: #ffffff;
+        }
+
         .course-details-right__labels {
             display: flex;
             flex-wrap: wrap;
@@ -658,8 +743,43 @@
                                     {{ $course->formatted_price }} Join This Course
                                 </a>
                             @endif
-                            <a class="share-btn" href="#!"><i class="fa-regular fa-share-nodes"></i> Share this
-                                Course</a>
+                            <div class="course-share">
+                                <button type="button" class="share-btn" id="course-share-toggle"
+                                    aria-haspopup="true" aria-expanded="false">
+                                    <i class="fa-regular fa-share-nodes"></i> Share this Course
+                                </button>
+                                <div class="course-share__panel" id="course-share-panel" hidden>
+                                    <div class="course-share__link">
+                                        <input type="text" readonly value="{{ url()->current() }}"
+                                            id="course-share-url" onclick="this.select()">
+                                        <button type="button" id="course-share-copy" title="Copy link">
+                                            <i class="fa-regular fa-copy"></i>
+                                        </button>
+                                    </div>
+                                    <div class="course-share__socials">
+                                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}"
+                                            target="_blank" rel="noopener" title="Share on Facebook">
+                                            <i class="fa-brands fa-facebook-f"></i>
+                                        </a>
+                                        <a href="https://twitter.com/intent/tweet?url={{ urlencode(url()->current()) }}&text={{ urlencode($course->title) }}"
+                                            target="_blank" rel="noopener" title="Share on X">
+                                            <i class="fa-brands fa-twitter"></i>
+                                        </a>
+                                        <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ urlencode(url()->current()) }}"
+                                            target="_blank" rel="noopener" title="Share on LinkedIn">
+                                            <i class="fa-brands fa-linkedin-in"></i>
+                                        </a>
+                                        <a href="https://wa.me/?text={{ urlencode($course->title . ' - ' . url()->current()) }}"
+                                            target="_blank" rel="noopener" title="Share on WhatsApp">
+                                            <i class="fa-brands fa-whatsapp"></i>
+                                        </a>
+                                        <a href="mailto:?subject={{ urlencode($course->title) }}&body={{ urlencode('Check out this course: ' . url()->current()) }}"
+                                            title="Share via Email">
+                                            <i class="fa-regular fa-envelope"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -679,4 +799,59 @@
             </div>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.__courseShareBound) {
+                return;
+            }
+            window.__courseShareBound = true;
+
+            document.addEventListener('click', function(event) {
+                var toggle = event.target.closest('#course-share-toggle');
+                var copyBtn = event.target.closest('#course-share-copy');
+                var panel = document.getElementById('course-share-panel');
+
+                if (toggle && panel) {
+                    var isHidden = panel.hasAttribute('hidden');
+                    panel.toggleAttribute('hidden', !isHidden);
+                    toggle.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+                    return;
+                }
+
+                if (copyBtn) {
+                    var input = document.getElementById('course-share-url');
+                    if (!input) {
+                        return;
+                    }
+
+                    var finishCopy = function() {
+                        copyBtn.classList.add('is-copied');
+                        copyBtn.innerHTML = '<i class="fa-solid fa-check"></i>';
+                        setTimeout(function() {
+                            copyBtn.classList.remove('is-copied');
+                            copyBtn.innerHTML = '<i class="fa-regular fa-copy"></i>';
+                        }, 2000);
+                    };
+
+                    if (navigator.clipboard && window.isSecureContext) {
+                        navigator.clipboard.writeText(input.value).then(finishCopy);
+                    } else {
+                        input.select();
+                        document.execCommand('copy');
+                        finishCopy();
+                    }
+                    return;
+                }
+
+                if (panel && !panel.hasAttribute('hidden') && !event.target.closest('.course-share')) {
+                    panel.setAttribute('hidden', '');
+                    var shareToggle = document.getElementById('course-share-toggle');
+                    if (shareToggle) {
+                        shareToggle.setAttribute('aria-expanded', 'false');
+                    }
+                }
+            });
+        });
+    </script>
 </div>

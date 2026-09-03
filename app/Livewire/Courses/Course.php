@@ -6,10 +6,10 @@ use App\Models\Course as CourseModel;
 use App\Services\CourseInvoiceService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Livewire\Attributes\Layout;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Component;
 
-#[Layout('components.layouts.main')]
 class Course extends Component
 {
     public $course;
@@ -182,6 +182,15 @@ class Course extends Component
 
     public function render()
     {
-        return view('livewire.courses.course');
+        $description = Str::limit(strip_tags($this->course->description ?? ''), 160);
+
+        return view('livewire.courses.course')
+            ->layout('components.layouts.main', [
+                'pageTitle' => "{$this->course->title} | Albert and Wand Consultancy",
+                'pageDescription' => $description ?: 'Discover premium online courses at Albert and Wand Consultancy.',
+                'pageImage' => $this->course->thumbnail
+                    ? Storage::disk('public')->url($this->course->thumbnail)
+                    : asset('assets/images/favicon/android-chrome-512x512.png'),
+            ]);
     }
 }

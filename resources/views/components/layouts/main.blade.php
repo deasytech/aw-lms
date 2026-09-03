@@ -2,6 +2,12 @@
 <html lang="en">
 
 <head>
+    @php
+        $pageTitle ??= 'Albert and Wand Consultancy - Online Courses & Education Platform';
+        $pageDescription ??= 'Discover premium online courses at Albert and Wand Consultancy. Learn from industry experts and advance your career with our comprehensive educational programs.';
+        $pageImage ??= asset('assets/images/favicon/android-chrome-512x512.png');
+    @endphp
+
     <!--=========== Essential Meta Tags ==========-->
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -11,29 +17,26 @@
 
     <!--=========== SEO Meta Tags ==========-->
     <meta name="author" content="Albert and Wand Consultancy">
-    <meta name="description"
-        content="Albert and Wand Consultancy - Premier online learning platform offering high-quality courses in technology, business, and creative skills. Learn from industry experts and advance your career.">
+    <meta name="description" content="{{ $pageDescription }}">
     <meta name="keywords"
         content="online courses, e-learning, education, technology courses, business training, creative skills, professional development, Albert and Wand Consultancy">
 
     <!--=========== Open Graph Meta Tags ==========-->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Albert and Wand Consultancy - Online Courses & Education Platform">
-    <meta property="og:description"
-        content="Discover premium online courses at Albert and Wand Consultancy. Learn from industry experts and advance your career with our comprehensive educational programs.">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $pageDescription }}">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:site_name" content="Albert and Wand Consultancy">
-    <meta property="og:image" content="{{ asset('assets/images/favicon/android-chrome-512x512.png') }}">
+    <meta property="og:image" content="{{ $pageImage }}">
     <meta property="og:image:width" content="512">
     <meta property="og:image:height" content="512">
     <meta property="og:locale" content="en_US">
 
     <!--=========== Twitter Card Meta Tags ==========-->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Albert and Wand Consultancy - Online Courses & Education Platform">
-    <meta name="twitter:description"
-        content="Discover premium online courses at Albert and Wand Consultancy. Learn from industry experts and advance your career with our comprehensive educational programs.">
-    <meta name="twitter:image" content="{{ asset('assets/images/favicon/android-chrome-512x512.png') }}">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $pageDescription }}">
+    <meta name="twitter:image" content="{{ $pageImage }}">
     <meta name="twitter:site" content="@AWAcademy">
 
     <!--=========== Canonical URL ==========-->
@@ -86,7 +89,7 @@
     </script>
 
     <!--============= Page title ============ -->
-    <title>Albert and Wand Consultancy - Online Courses & Education Platform</title>
+    <title>{{ $pageTitle }}</title>
 
     <!--===== Favicon =====-->
     <link rel="shortcut icon" href="{{ asset('assets/images/favicon/favicon.ico') }}">
