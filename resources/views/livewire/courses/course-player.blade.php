@@ -397,29 +397,12 @@
                             </div>
 
                             @if ($certificate)
-                                {{-- Certificate Preview --}}
-                                <div class="w-full rounded-lg bg-gradient-to-br from-[#fff9e6] via-white to-[#fff9e6] p-6 text-center"
-                                    style="border: 12px solid #ffbb10;">
-                                    <div class="border-2 border-[#525155] p-6">
-                                        <svg xmlns="http://www.w3.org/2000/svg"
-                                            class="mx-auto h-12 w-12 text-[#ffbb10]" fill="none"
-                                            viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
-                                        </svg>
-                                        <p class="mt-3 text-xs font-bold uppercase tracking-widest text-[#525155]">
-                                            {{ $certificate->certificate_type }}</p>
-                                        <h3 class="mt-2 text-xl font-bold text-[#525155]">
-                                            {{ $certificate->user->name }}</h3>
-                                        <p class="mt-1 text-sm text-[#525155]">has successfully completed</p>
-                                        <h4 class="mt-2 text-lg font-bold text-[#ffbb10]">{{ $course->title }}</h4>
-                                        <div class="mt-4">
-                                            <p class="text-xs text-[#525155]">Issued on
-                                                {{ $certificate->issued_at->format('F d, Y') }}</p>
-                                            <p class="text-[11px] text-[#525155]/70 mt-1">Certificate ID:
-                                                {{ $certificate->certificate_code }}</p>
-                                        </div>
-                                    </div>
+                                {{-- Certificate Preview (renders the actual certificate template) --}}
+                                <div class="w-full overflow-hidden rounded-lg border border-gray-200 shadow-sm"
+                                    style="aspect-ratio: 1123 / 794;">
+                                    <iframe src="{{ route('certificates.download', $certificate->certificate_code) }}?embed=1"
+                                        title="Certificate preview" class="h-full w-full border-0"
+                                        scrolling="no"></iframe>
                                 </div>
 
                                 <div class="flex flex-col sm:flex-row items-center gap-3">

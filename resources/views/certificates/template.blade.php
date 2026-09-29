@@ -226,6 +226,18 @@
             color: #fdc700;
         }
 
+        body.embed {
+            padding: 0;
+            background: transparent;
+            min-height: 0;
+            display: block;
+            overflow: hidden;
+        }
+
+        body.embed .certificate {
+            box-shadow: none;
+        }
+
         @media print {
             body {
                 background: white;
@@ -246,8 +258,10 @@
     </style>
 </head>
 
-<body>
-    <button class="print-button no-print" onclick="window.print()">Print / Save as PDF</button>
+<body @class(['embed' => request()->boolean('embed')])>
+    @unless (request()->boolean('embed'))
+        <button class="print-button no-print" onclick="window.print()">Print / Save as PDF</button>
+    @endunless
 
     <div class="certificate">
         <div class="frame"></div>
@@ -293,7 +307,8 @@
     <script>
         (function () {
             var fit = function () {
-                var s = Math.min(1, (window.innerWidth - 32) / 1123);
+                var embed = document.body.classList.contains('embed');
+                var s = Math.min(1, (window.innerWidth - (embed ? 0 : 32)) / 1123);
                 document.querySelector('.certificate').style.setProperty('--scale', s);
             };
             fit();
