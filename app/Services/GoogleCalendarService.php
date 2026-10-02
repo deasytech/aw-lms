@@ -26,7 +26,9 @@ class GoogleCalendarService
 
   public function isConnected(): bool
   {
-    return GoogleCalendarToken::query()->exists();
+    // Refreshes an expired access token; a revoked refresh token is removed,
+    // so this only returns true while the connection actually works.
+    return $this->getValidAccessToken() !== null;
   }
 
   /**
@@ -70,6 +72,12 @@ class GoogleCalendarService
         'response' => $response->json(),
       ]);
 
+      // The refresh token was revoked or expired; drop it so the admin is
+      // prompted to reconnect instead of seeing a stale "Connected" status.
+      if ($response->json('error') === 'invalid_grant') {
+        $token->delete();
+      }
+
       return null;
     } catch (\Exception $e) {
       Log::error('Google token refresh error', [
@@ -90,7 +98,7 @@ class GoogleCalendarService
     if (!$token) {
       return [
         'status' => false,
-        'message' => 'Google Calendar is not connected',
+        'message' => 'Google Calendar is not connected or its access expired. Reconnect it from the Integrations page.',
       ];
     }
 
@@ -164,7 +172,7 @@ class GoogleCalendarService
     if (!$token) {
       return [
         'status' => false,
-        'message' => 'Google Calendar is not connected',
+        'message' => 'Google Calendar is not connected or its access expired. Reconnect it from the Integrations page.',
       ];
     }
 
@@ -235,7 +243,7 @@ class GoogleCalendarService
     if (!$token) {
       return [
         'status' => false,
-        'message' => 'Google Calendar is not connected',
+        'message' => 'Google Calendar is not connected or its access expired. Reconnect it from the Integrations page.',
       ];
     }
 

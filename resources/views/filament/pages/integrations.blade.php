@@ -7,10 +7,10 @@
             <div class="flex items-center gap-2">
                 @if($this->getZoomConnected())
                     <x-filament::badge color="success">Configured</x-filament::badge>
-                    <span class="text-sm text-gray-500">Zoom credentials are set in the environment.</span>
+                    <span class="text-sm text-gray-500">Zoom credentials are set. Use "Configure Zoom" above to change them.</span>
                 @else
                     <x-filament::badge color="danger">Not configured</x-filament::badge>
-                    <span class="text-sm text-gray-500">Set ZOOM_ACCOUNT_ID, ZOOM_CLIENT_ID and ZOOM_CLIENT_SECRET in your environment.</span>
+                    <span class="text-sm text-gray-500">Use the "Configure Zoom" button above to enter your credentials.</span>
                 @endif
             </div>
         </x-filament::section>

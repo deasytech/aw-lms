@@ -61,6 +61,67 @@ class ZoomService
   }
 
   /**
+   * Verify the credentials by requesting a fresh token and looking up the host user.
+   */
+  public function testConnection(): array
+  {
+    Cache::forget('zoom_access_token');
+
+    try {
+      /** @var Response $tokenResponse */
+      $tokenResponse = Http::asForm()
+        ->withBasicAuth($this->clientId, $this->clientSecret)
+        ->timeout(15)
+        ->post('https://zoom.us/oauth/token', [
+          'grant_type' => 'account_credentials',
+          'account_id' => $this->accountId,
+        ]);
+
+      if (!$tokenResponse->successful()) {
+        return [
+          'status' => false,
+          'message' => 'Authentication failed: ' . ($tokenResponse->json('reason') ?? $tokenResponse->json('message') ?? 'check the Account ID, Client ID and Client Secret, and that the app is activated.'),
+        ];
+      }
+
+      Cache::put('zoom_access_token', $tokenResponse->json('access_token'), 3300);
+
+      /** @var Response $userResponse */
+      $userResponse = Http::withToken($tokenResponse->json('access_token'))
+        ->acceptJson()
+        ->timeout(15)
+        ->get("{$this->baseUrl}/users/{$this->hostUserId}");
+
+      if (!$userResponse->successful()) {
+        // Meeting creation only needs meeting scopes, so a missing user scope is not fatal.
+        if (str_contains((string) $userResponse->json('message'), 'scopes')) {
+          return [
+            'status' => true,
+            'message' => 'Credentials are valid. The host user could not be verified because the Zoom app lacks the user:read scope (optional).',
+          ];
+        }
+
+        return [
+          'status' => false,
+          'message' => 'Authenticated, but the host user could not be read: ' . ($userResponse->json('message') ?? 'check the host user and app scopes.'),
+        ];
+      }
+
+      return [
+        'status' => true,
+        'message' => 'Connected as ' . ($userResponse->json('email') ?? $this->hostUserId) . '.',
+      ];
+    } catch (\Exception $e) {
+      Log::error('Zoom connection test error', ['error' => $e->getMessage()]);
+
+      return [
+        'status' => false,
+        'message' => 'Could not reach Zoom: ' . $e->getMessage(),
+      ];
+    }
+  }
+
+  /**
    * Create a Zoom meeting for a Live Training.
    */
   public function createMeeting(LiveTraining $training): array
