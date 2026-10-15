@@ -134,7 +134,7 @@
                     </form>
                     <div class="footer1-widget__support-privacy">
                         <input type="checkbox" id="agree">
-                        <label for="agree">I agree to the <a href="#">Privacy Policy.</a></label>
+                        <label for="agree">I agree to the <a href="{{ route('privacy-policy') }}">Privacy Policy.</a></label>
                     </div>
                 </div>
             </div>
@@ -146,8 +146,8 @@
             </div>
             <div class="footer1-bottom__right">
                 <ul>
-                    <li><a href="#!">Terms & Condition</a></li>
-                    <li><a href="#!">Privacy Policy</a></li>
+                    <li><a href="{{ route('terms') }}">Terms & Condition</a></li>
+                    <li><a href="{{ route('privacy-policy') }}">Privacy Policy</a></li>
                     <li><a href="{{ route('contact') }}">Contact Us</a></li>
                 </ul>
             </div>
