@@ -148,6 +148,7 @@
                 <ul>
                     <li><a href="{{ route('terms') }}">Terms & Condition</a></li>
                     <li><a href="{{ route('privacy-policy') }}">Privacy Policy</a></li>
+                    <li><a href="{{ route('refund-policy') }}">Refund Policy</a></li>
                     <li><a href="{{ route('contact') }}">Contact Us</a></li>
                 </ul>
             </div>

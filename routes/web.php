@@ -54,6 +54,7 @@ Route::get('consultancy', Consultancy::class)->name('consultancy.index');
 Route::get('contact-us', Contact::class)->name('contact');
 Route::get('terms-and-conditions', \App\Livewire\Legal\Terms::class)->name('terms');
 Route::get('privacy-policy', \App\Livewire\Legal\PrivacyPolicy::class)->name('privacy-policy');
+Route::get('refund-policy', \App\Livewire\Legal\RefundPolicy::class)->name('refund-policy');
 Route::get('register-course', CourseRegistration::class)->name('course.register');
 
 Route::get('live-trainings/{liveTraining}', \App\Livewire\LiveTrainings\LiveTrainingDetail::class)->name('live-trainings.show');

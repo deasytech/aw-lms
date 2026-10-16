@@ -22,118 +22,54 @@
 
     <section class="py-5">
         <div class="container legal-content" style="max-width: 900px;">
-            <p class="text-muted">Last updated: {{ now()->format('F j, Y') }}</p>
+            <p class="text-muted">Effective date: 16 October 2026</p>
 
-            <p>Welcome to the Albert &amp; Wand Consultancy &amp; Procurement Services learning platform
-                ("<strong>Albert &amp; Wand</strong>", "<strong>we</strong>", "<strong>us</strong>" or
-                "<strong>our</strong>"). These Terms &amp; Conditions ("Terms") govern your access to and use of our
-                website, online courses, live training sessions, certifications and related services (together, the
-                "Services"). By creating an account, registering for a course or otherwise using the Services, you agree
-                to these Terms. If you do not agree, please do not use the Services.</p>
+            <h4 class="mt-4">1. About Us</h4>
+            <p>Albert &amp; Wand Consultancy and Procurement Services Limited (“Albert &amp; Wand”, “we”, “us”) provides professional training, capacity-building, consultancy and procurement-related services to organisations and individuals in Nigeria and internationally. These Terms govern use of our website, online registrations and purchases, and enquiries and orders placed through quotations or invoices.</p>
 
-            <h4 class="mt-4">1. Eligibility and Accounts</h4>
-            <ul>
-                <li>You must be at least 18 years old, or have the consent of a parent or guardian, to use the Services.</li>
-                <li>You agree to provide accurate and complete information (such as your name, email address, phone number and company) when registering, and to keep it up to date.</li>
-                <li>You are responsible for keeping your login credentials confidential and for all activity under your account. Notify us promptly of any unauthorised use.</li>
-                <li>Accounts are personal and may not be shared, sold or transferred.</li>
-            </ul>
+            <h4 class="mt-4">2. Acceptance and Contract Formation</h4>
+            <p>By using the website you agree to these website terms. A binding service contract arises only when we confirm a booking or accept a signed proposal, statement of work or order. Any specifically negotiated agreement takes precedence over these general Terms where inconsistent. We will make material conditions available before payment.</p>
 
-            <h4 class="mt-4">2. Our Services</h4>
-            <p>We provide professional training, including self-paced online courses (modules, lessons, slides, quizzes),
-                scheduled live training sessions delivered through third-party video platforms such as Zoom and Google
-                Meet, bespoke learning, consultancy and procurement services, and certificates of completion. We may
-                modify, suspend or discontinue any part of the Services at any time.</p>
+            <h4 class="mt-4">3. Services</h4>
+            <p>Services may include in-person, virtual and hybrid training; customised programmes; assessments; workshops; professional advisory services; and procurement support. Deliverables, timetable, participant numbers, location, prerequisites, fees and any exclusions will be specified in the relevant course listing, quotation, proposal or written agreement. We may use qualified facilitators or subcontractors while remaining responsible for our contractual obligations.</p>
 
-            <h4 class="mt-4">3. Course Registration, Fees and Payment</h4>
-            <ul>
-                <li>Course and live training fees are displayed on the relevant course page. Fees are stated in the currency shown and may be changed at any time; the price you pay is the price displayed when you complete your order or when your invoice is issued.</li>
-                <li>Payments are processed securely by our third-party payment provider, Paystack. We do not store your full card details.</li>
-                <li>We may issue an invoice for your registration. Access to paid content is granted once payment is confirmed.</li>
-                <li>You are responsible for any bank or payment-provider charges and applicable taxes.</li>
-            </ul>
+            <h4 class="mt-4">4. Customer Responsibilities</h4>
+            <p>Clients must provide accurate registration and project information, obtain authority to share employee information, cooperate with reasonable requests, and ensure participants follow applicable venue and safety rules. Clients must not misuse training materials or submit unlawful content.</p>
 
-            <h4 class="mt-4">4. Refunds and Cancellations</h4>
-            <ul>
-                <li>Refund requests must be sent to <a href="mailto:info@albertandwandconsultancy.com">info@albertandwandconsultancy.com</a> and will be considered case by case.</li>
-                <li>Once you have accessed a substantial portion of a self-paced course, or attended a live training session, fees are generally non-refundable.</li>
-                <li>If we cancel or reschedule a live training session, you may choose to attend the new date or request a refund of the fee paid for that session.</li>
-                <li>Approved refunds are returned to the original payment method and may take several business days to process.</li>
-            </ul>
+            <h4 class="mt-4">5. Fees and Payments</h4>
+            <p>Prices, currencies, applicable taxes, deposits, payment milestones and any bank or processing charges will be disclosed at checkout or in the applicable quotation or invoice. Online payments may be processed by third-party providers. For invoice-based services, payment is due on the invoice terms. We will not impose undisclosed charges. Late-payment remedies apply only where lawful and expressly agreed.</p>
 
-            <h4 class="mt-4">5. Live Training Sessions</h4>
-            <ul>
-                <li>Joining links for live sessions are sent to registered participants and are for your personal use only. Do not share them.</li>
-                <li>Sessions may be hosted on Zoom or Google Meet, and your use of those platforms is also subject to their own terms and privacy policies.</li>
-                <li>You must behave respectfully towards trainers and other participants. We may remove anyone who disrupts a session.</li>
-                <li>Live sessions may be recorded for quality, training and educational purposes. By attending, you consent to this recording.</li>
-            </ul>
+            <h4 class="mt-4">6. Bookings, Changes and Cancellations</h4>
+            <p>Booking confirmation is subject to availability and receipt of any required payment. The <a href="{{ route('refund-policy') }}">Refund Policy</a> explains cancellations, postponements, substitutions and refunds and forms part of these Terms. For bespoke work, any non-recoverable third-party commitments or completed milestones must be expressly identified in the agreement and will be assessed fairly and subject to applicable law.</p>
 
-            <h4 class="mt-4">6. Intellectual Property</h4>
-            <p>All course materials, including videos, slides, documents, quizzes, text, graphics, logos and software, are
-                owned by or licensed to Albert &amp; Wand and are protected by copyright and other intellectual property
-                laws. Upon payment, we grant you a limited, non-exclusive, non-transferable, revocable licence to access
-                and use the materials for your own personal, non-commercial learning. You may not copy, reproduce,
-                distribute, resell, publicly display, record or create derivative works from the materials without our
-                prior written consent.</p>
+            <h4 class="mt-4">7. Delivery and Changes</h4>
+            <p>We will use reasonable care and skill in delivering services. If circumstances outside our reasonable control require a change of facilitator, venue, delivery format or date, we will notify affected clients promptly and offer an appropriate alternative or remedy. We do not guarantee a particular career, certification, commercial or regulatory outcome unless expressly stated in writing.</p>
 
-            <h4 class="mt-4">7. Certificates</h4>
-            <ul>
-                <li>Certificates are issued to learners who meet the completion and assessment requirements of a course.</li>
-                <li>Each certificate carries a unique verification code, and its authenticity can be checked through our online verification page.</li>
-                <li>We may revoke a certificate if it was obtained through fraud, cheating or breach of these Terms.</li>
-                <li>Certificates confirm completion of a course with Albert &amp; Wand. They are not a guarantee of employment or of recognition by any third party.</li>
-            </ul>
+            <h4 class="mt-4">8. Intellectual Property</h4>
+            <p>Our website, training content, templates, branding and original materials remain owned by us or our licensors. Upon full payment, participants and clients receive a limited, non-exclusive, non-transferable licence to use supplied materials internally for the agreed purpose. Reproduction, resale, public distribution or recording requires prior written consent. Client-provided confidential materials remain the client's property.</p>
 
-            <h4 class="mt-4">8. Acceptable Use</h4>
-            <p>You agree not to:</p>
-            <ul>
-                <li>use the Services for any unlawful, fraudulent or harmful purpose;</li>
-                <li>cheat on quizzes or assessments, or use automated tools to complete them;</li>
-                <li>attempt to gain unauthorised access to the platform, other accounts or our systems;</li>
-                <li>interfere with or disrupt the Services, or introduce viruses or other malicious code;</li>
-                <li>scrape, copy or download course content other than through features we provide; or</li>
-                <li>post or transmit content that is offensive, defamatory, infringing or otherwise unlawful.</li>
-            </ul>
+            <h4 class="mt-4">9. Confidentiality and Personal Data</h4>
+            <p>Each party will protect non-public business information received in connection with services, subject to lawful disclosures. Personal data is handled as described in our Privacy Policy and any applicable data-processing agreement. Clients should avoid sending unnecessary sensitive personal data.</p>
 
-            <h4 class="mt-4">9. Third-Party Services</h4>
-            <p>The Services rely on third parties, including Paystack (payments), Zoom and Google (live sessions and
-                calendar scheduling), and email delivery providers. We are not responsible for the availability, content
-                or practices of third-party services, and your use of them is at your own risk.</p>
+            <h4 class="mt-4">10. Website Use and Third-Party Links</h4>
+            <p>You must not interfere with site security, upload malware, scrape content unlawfully or misrepresent your identity. External links are provided for convenience and are subject to their operators' terms. Website content is general information and is not a substitute for advice tailored to a specific engagement.</p>
 
-            <h4 class="mt-4">10. Disclaimers</h4>
-            <p>The Services and all content are provided "as is" and "as available". Training content is for educational
-                and informational purposes only and does not constitute legal, tax, financial or other professional
-                advice. We do not warrant that the Services will be uninterrupted, error-free or free of harmful
-                components, or that they will meet your specific requirements or achieve any particular result.</p>
+            <h4 class="mt-4">11. Liability and Statutory Rights</h4>
+            <p>Nothing in these Terms excludes or limits liability that cannot lawfully be excluded, including fraud or liability for death or personal injury caused by negligence where applicable. Subject to mandatory law, neither party is liable for indirect or consequential business losses that were not reasonably foreseeable. Any negotiated liability cap must be set out in the service agreement and must be reasonable and enforceable. Consumer statutory rights remain unaffected.</p>
 
-            <h4 class="mt-4">11. Limitation of Liability</h4>
-            <p>To the fullest extent permitted by law, Albert &amp; Wand and its directors, employees and trainers will
-                not be liable for any indirect, incidental, special or consequential loss arising out of your use of, or
-                inability to use, the Services. Our total liability for any claim relating to the Services will not exceed
-                the amount you paid us for the specific course or session giving rise to the claim. Nothing in these Terms
-                excludes liability that cannot be excluded under applicable law.</p>
+            <h4 class="mt-4">12. Complaints and Disputes</h4>
+            <p>Please contact us using the contact details published on our website, stating the booking or invoice reference and the issue. We will acknowledge and seek to resolve complaints fairly. The parties should first attempt good-faith negotiation; mediation may be agreed. Nigerian law generally governs contracts with Albert &amp; Wand unless the relevant contract specifies otherwise, without removing mandatory protections available to consumers in their own jurisdiction. Courts with jurisdiction under applicable law may hear unresolved disputes.</p>
 
-            <h4 class="mt-4">12. Suspension and Termination</h4>
-            <p>We may suspend or terminate your account and access to the Services, without refund, if you breach these
-                Terms or misuse the platform. You may stop using the Services at any time and may request deletion of your
-                account as described in our <a href="{{ route('privacy-policy') }}">Privacy Policy</a>.</p>
+            <h4 class="mt-4">13. Updates</h4>
+            <p>We may update website Terms prospectively. The version accepted at the time of a confirmed purchase or engagement will generally apply to that transaction unless changes are agreed or required by law.</p>
 
-            <h4 class="mt-4">13. Changes to These Terms</h4>
-            <p>We may update these Terms from time to time. The "Last updated" date above shows when they were last
-                revised. Your continued use of the Services after changes take effect means you accept the updated Terms.</p>
-
-            <h4 class="mt-4">14. Governing Law</h4>
-            <p>These Terms are governed by the laws of the Federal Republic of Nigeria. Any dispute will be subject to the
-                exclusive jurisdiction of the courts of Lagos State, Nigeria, after the parties have first tried in good
-                faith to resolve it amicably.</p>
-
-            <h4 class="mt-4">15. Contact Us</h4>
+            <h4 class="mt-4">14. Contact</h4>
             <p>
-                Albert &amp; Wand Consultancy &amp; Procurement Services<br>
-                27B Shakiru Anjorin Street, Lekki Phase 1, Lagos, Nigeria<br>
+                Albert &amp; Wand Consultancy and Procurement Services Limited<br>
+                1 Akin Adesola Street, Victoria Island, Lagos, Nigeria<br>
                 Email: <a href="mailto:info@albertandwandconsultancy.com">info@albertandwandconsultancy.com</a><br>
-                Phone: <a href="tel:+2347035571646">+234 703 557 1646</a>
+                Phone: <a href="tel:+2348068419080">+234 806 841 9080</a><br>
+                Website: <a href="https://www.albertandwandconsultancy.com">www.albertandwandconsultancy.com</a>
             </p>
         </div>
     </section>
