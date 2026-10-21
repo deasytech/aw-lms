@@ -67,7 +67,7 @@
                                 </div>
                                 <div class="contact1-info-content">
                                     <p class="contact1-info-content__title">Location</p>
-                                    <a class="contact1-info-content__link" href="#">6th Floor, NumberOne 1, Akin Adesola Street, Victoria Island, Lagos.</a>
+                                    <a class="contact1-info-content__link" href="#">6th floor NumberOne,<br>1, Akin Adesola Street,<br>Victoria Island Lagos.</a>
                                 </div>
                             </div>
                             

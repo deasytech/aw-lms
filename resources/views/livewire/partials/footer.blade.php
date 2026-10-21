@@ -109,7 +109,7 @@
                                         </clipPath>
                                     </defs>
                                 </svg>
-                                27B Shakiru Anjorin street, Lekki Phase 1, Lagos.
+                                6th floor NumberOne,<br>1, Akin Adesola Street,<br>Victoria Island Lagos.
                             </a>
                         </li>
                     </ul>

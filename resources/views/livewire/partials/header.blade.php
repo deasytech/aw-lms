@@ -24,6 +24,68 @@
     .global-mobile-menu ul li a.active {
         display: inline-block;
         margin-bottom: 5px;
+        color: #ffbb10;
+        border-bottom-color: #ffbb10;
+    }
+
+    @media (max-width: 1199px) {
+        .global-header .menu-area .row {
+            flex-wrap: nowrap;
+            --bs-gutter-y: 0;
+        }
+
+        .global-header .menu-area .row > .col-auto {
+            margin-top: 0;
+        }
+
+        .global-header .menu-area .row > .col-auto:last-child {
+            display: none;
+        }
+
+        .global-header .menu-area .row > .col-auto:nth-child(2) {
+            margin-left: auto;
+        }
+
+        .header-logo img {
+            height: 44px;
+        }
+
+        .header-layout1 .menu-area .header-logo,
+        .header-layout3 .menu-area .header-logo {
+            padding-top: 10px;
+            padding-bottom: 10px;
+        }
+
+        .mouse-cursor {
+            display: none !important;
+        }
+    }
+
+    .drawer-auth {
+        margin: 24px 20px 0;
+        padding-top: 20px;
+        border-top: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .drawer-auth .drawer-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: 12px 20px;
+        border: 0;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.4;
+        text-align: center;
+        text-decoration: none;
+        background-color: #ffbb10;
+        color: #1a1a1a;
+    }
+
+    .drawer-auth .drawer-btn.logout {
+        margin-top: 10px;
     }
 
     .logout {
@@ -64,6 +126,21 @@
                 </li>
             </ul>
         </nav>
+        <div class="drawer-auth">
+            @auth
+                <a class="drawer-btn" href="{{ route('dashboard') }}">
+                    <i class="fa-solid fa-user me-1"></i>Dashboard
+                </a>
+                <form method="POST" action="{{ route('logout') }}" class="m-0">
+                    @csrf
+                    <button type="submit" class="drawer-btn logout">
+                        <i class="fa-solid fa-sign-out-alt me-1"></i>Logout
+                    </button>
+                </form>
+            @else
+                <a class="drawer-btn" href="{{ route('login') }}">Login</a>
+            @endauth
+        </div>
     </div>
 </div>
 

@@ -65,7 +65,7 @@
                 required. Contact Albert &amp; Wand using the details below.</p>
             <p>
                 Albert &amp; Wand Consultancy and Procurement Services Limited<br>
-                1 Akin Adesola Street, Victoria Island, Lagos, Nigeria<br>
+                6th floor NumberOne,<br>1, Akin Adesola Street,<br>Victoria Island Lagos.<br>
                 Email: <a href="mailto:info@albertandwandconsultancy.com">info@albertandwandconsultancy.com</a><br>
                 Phone: <a href="tel:+2348068419080">+234 806 841 9080</a><br>
                 Website: <a href="https://www.albertandwandconsultancy.com">www.albertandwandconsultancy.com</a>
