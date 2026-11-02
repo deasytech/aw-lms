@@ -200,9 +200,9 @@
                 <p>Please make payment within 7 days to secure your course registration.</p>
 
                 <div class="payment-details">
-                    <p><strong>Bank Name:</strong> Albert and Wand Consultancy Bank</p>
-                    <p><strong>Account Name:</strong> Albert and Wand Consultancy Limited</p>
-                    <p><strong>Account Number:</strong> 1234567890</p>
+                    <p><strong>Bank Name:</strong> ZENITH BANK</p>
+                    <p><strong>Account Name:</strong> ALBERT AND WAND CONSULTANCY AND PROCUREMENT SERVICES LTD</p>
+                    <p><strong>Account Number:</strong> 1311564535</p>
                     <p><strong>Payment Reference:</strong> {{ $invoiceNumber }}</p>
                     <p><strong>Amount:</strong> ₦{{ number_format($totalAmount, 2) }}</p>
                 </div>

@@ -243,9 +243,9 @@ HTML;
     public static function getBankDetails(): array
     {
         return [
-            'bank_name' => 'First Bank of Nigeria',
-            'account_name' => 'Albert and Wand Consultancy',
-            'account_number' => '1234567890',
+            'bank_name' => 'ZENITH BANK',
+            'account_name' => 'ALBERT AND WAND CONSULTANCY AND PROCUREMENT SERVICES LTD',
+            'account_number' => '1311564535',
         ];
     }
 
