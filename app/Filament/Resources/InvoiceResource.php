@@ -244,6 +244,14 @@ class InvoiceResource extends Resource
                 Tables\Columns\TextColumn::make('payment_method')
                     ->badge()
                     ->toggleable(),
+                Tables\Columns\TextColumn::make('receipt_uploaded_at')
+                    ->label('Receipt')
+                    ->placeholder('None')
+                    ->dateTime()
+                    ->badge()
+                    ->color(fn($record) => $record->receipt_path ? 'warning' : 'gray')
+                    ->url(fn($record) => $record->receipt_path ? route('course.invoice.receipt.show', $record->invoice_number) : null, true)
+                    ->sortable(),
                 Tables\Columns\IconColumn::make('pdf_path')
                     ->boolean(fn($record) => !empty($record->pdf_path))
                     ->label('PDF')
@@ -363,6 +371,12 @@ class InvoiceResource extends Resource
 
                         return response()->download($filePath, "invoice_{$record->invoice_number}.html");
                     }),
+                Action::make('viewReceipt')
+                    ->label('View Receipt')
+                    ->icon('heroicon-o-document-magnifying-glass')
+                    ->color('info')
+                    ->visible(fn($record) => !empty($record->receipt_path))
+                    ->url(fn($record) => route('course.invoice.receipt.show', $record->invoice_number), true),
                 Action::make('sendToCustomer')
                     ->label('Send to Customer')
                     ->icon('heroicon-o-paper-airplane')
@@ -391,7 +405,7 @@ class InvoiceResource extends Resource
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->requiresConfirmation()
-                    ->visible(fn($record) => $record->status === 'sent' && $record->payment_method === 'bank_transfer')
+                    ->visible(fn($record) => in_array($record->status, ['draft', 'sent']) && $record->payment_method === 'bank_transfer')
                     ->action(function (Invoice $record) {
                         $user = Auth::user();
                         $record->confirmBankPayment($user);

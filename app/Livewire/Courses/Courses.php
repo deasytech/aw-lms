@@ -441,7 +441,7 @@ class Courses extends Component
                 session()->flash('enrollment_success', true);
                 session()->flash('success_message', "Invoice generated for {$course->title}. Please complete payment to activate your enrollment.");
 
-                return $this->redirectRoute('course.invoice.show', ['invoiceNumber' => $result['invoice']->invoice_number]);
+                return $this->redirectRoute('course.invoice.payment-options', ['invoiceNumber' => $result['invoice']->invoice_number]);
             } else {
                 Log::error('Courses list enroll invoice generation failed', [
                     'course_id' => $course->id,

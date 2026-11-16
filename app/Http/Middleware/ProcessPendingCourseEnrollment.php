@@ -63,7 +63,7 @@ class ProcessPendingCourseEnrollment
                 if ($result['status']) {
                     session()->flash('success_message', "Invoice generated for {$course->title}. Please complete payment to activate your enrollment.");
 
-                    return redirect()->route('course.invoice.show', ['invoiceNumber' => $result['invoice']->invoice_number]);
+                    return redirect()->route('course.invoice.payment-options', ['invoiceNumber' => $result['invoice']->invoice_number]);
                 }
 
                 session()->flash('error', 'Failed to generate invoice: ' . $result['message']);

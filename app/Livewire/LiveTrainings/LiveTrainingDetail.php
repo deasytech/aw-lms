@@ -4,6 +4,8 @@ namespace App\Livewire\LiveTrainings;
 
 use App\Models\LiveTraining;
 use App\Models\LiveTrainingRegistration;
+use App\Services\LiveTrainingRegistrationService;
+use App\Services\InvoiceService;
 use App\Services\PaystackService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -16,6 +18,11 @@ class LiveTrainingDetail extends Component
     public LiveTraining $training;
     public ?LiveTrainingRegistration $registration = null;
 
+    public string $name = '';
+    public string $phone = '';
+    public string $email = '';
+    public string $company = '';
+
     protected PaystackService $paystackService;
 
     public function boot(PaystackService $paystackService)
@@ -26,20 +33,36 @@ class LiveTrainingDetail extends Component
     public function mount(LiveTraining $liveTraining)
     {
         $this->training = $liveTraining;
+
+        if ($user = Auth::user()) {
+            $this->name = (string) $user->name;
+            $this->email = (string) $user->email;
+            $this->phone = (string) ($user->phone ?? '');
+            $this->company = (string) ($user->company ?? '');
+        }
+
         $this->refreshRegistration();
     }
 
     protected function refreshRegistration(): void
     {
-        if (!Auth::check()) {
-            $this->registration = null;
-            return;
+        $this->registration = null;
+
+        if (Auth::check()) {
+            $this->registration = LiveTrainingRegistration::where('live_training_id', $this->training->id)
+                ->where('user_id', Auth::id())
+                ->where('attendance_status', '!=', 'cancelled')
+                ->first();
         }
 
-        $this->registration = LiveTrainingRegistration::where('live_training_id', $this->training->id)
-            ->where('user_id', Auth::id())
-            ->where('attendance_status', '!=', 'cancelled')
-            ->first();
+        // Guests have no account, so recognise them by the registration made
+        // in this browser session.
+        if (!$this->registration && ($id = session('live_training_registrations.' . $this->training->id))) {
+            $this->registration = LiveTrainingRegistration::where('id', $id)
+                ->where('live_training_id', $this->training->id)
+                ->where('attendance_status', '!=', 'cancelled')
+                ->first();
+        }
     }
 
     public function getIsFullyBookedProperty(): bool
@@ -68,19 +91,24 @@ class LiveTrainingDetail extends Component
 
     public function register()
     {
-        if (!Auth::check()) {
-            session()->flash('error', 'Please login to register for this live training.');
-            session(['intended_live_training_registration' => $this->training->id]);
+        $details = $this->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'string', 'max:30', 'regex:/^[0-9+()\-\s]{6,30}$/'],
+            'email' => ['required', 'email:rfc', 'max:255'],
+            'company' => ['nullable', 'string', 'max:255'],
+        ], [
+            'phone.regex' => 'Please enter a valid phone number.',
+        ]);
 
-            return $this->redirectRoute('login');
-        }
-
-        /** @var \App\Models\User $user */
         $user = Auth::user();
 
         $this->refreshRegistration();
 
-        if ($this->registration) {
+        $existing = $this->registration
+            ?? LiveTrainingRegistrationService::findExisting($this->training, $user?->id, $details['email']);
+
+        if ($existing) {
+            $this->registration = $existing;
             session()->flash('info', 'You are already registered for this live training.');
             return;
         }
@@ -91,36 +119,18 @@ class LiveTrainingDetail extends Component
         }
 
         if ((float) $this->training->price <= 0) {
-            $this->registration = LiveTrainingRegistration::create([
-                'live_training_id' => $this->training->id,
-                'user_id' => $user->id,
-                'attendance_status' => 'registered',
-            ]);
+            $this->registration = LiveTrainingRegistrationService::register($this->training, $details, $user);
+            LiveTrainingRegistrationService::rememberInSession($this->registration);
 
-            session()->flash('success', "You're registered for {$this->training->title}.");
+            session()->flash('success', "You're registered for {$this->training->title}. A confirmation has been sent to {$details['email']}.");
             return;
         }
 
-        Log::info('Live training payment initialization requested', [
-            'live_training_id' => $this->training->id,
-            'user_id' => $user->id,
-        ]);
+        // Paid session: raise an invoice, then let the participant pick
+        // Paystack or Bank Transfer on the payment options page.
+        $invoice = InvoiceService::createForLiveTraining($this->training, $details, $user);
 
-        $result = $this->paystackService->initializePayment(
-            $user,
-            $this->training,
-            $this->training->price,
-            [
-                'live_training_title' => $this->training->title,
-                'live_training_id' => $this->training->id,
-            ]
-        );
-
-        if ($result['status']) {
-            return redirect()->away($result['authorization_url']);
-        }
-
-        session()->flash('error', $result['message'] ?? 'Payment initialization failed. Please try again.');
+        return $this->redirectRoute('course.invoice.payment-options', ['invoiceNumber' => $invoice->invoice_number]);
     }
 
     public function render()

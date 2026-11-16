@@ -220,7 +220,7 @@ HTML;
 
             if ($result['status']) {
                 // Redirect to invoice display page (standalone route)
-                return redirect()->route('course.invoice.show', ['invoiceNumber' => $result['invoice']->invoice_number])
+                return redirect()->route('course.invoice.payment-options', ['invoiceNumber' => $result['invoice']->invoice_number])
                     ->with('success', 'Course registration invoice generated successfully. Please proceed with payment.');
             } else {
                 return back()->with('error', 'Failed to generate invoice: ' . $result['message']);

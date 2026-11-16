@@ -220,7 +220,7 @@ class CourseRegistration extends Component
 
                     if ($result['status']) {
                         // Redirect to standalone invoice page instead of showing modal
-                        return redirect()->route('course.invoice.show', ['invoiceNumber' => $result['invoice']->invoice_number])
+                        return redirect()->route('course.invoice.payment-options', ['invoiceNumber' => $result['invoice']->invoice_number])
                             ->with('success', 'Course registration invoice generated successfully. Please proceed with payment.');
                     } else {
                         $this->addError('registration', 'Failed to generate invoice: ' . $result['message']);

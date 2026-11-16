@@ -176,16 +176,60 @@ class CourseInvoiceService
 
         $logoUrl = asset('assets/images/logo/logo.png');
 
-        // Only offer online payment while the invoice is unpaid and we can
-        // resolve the course it's for.
+        // The invoice page is the Bank Transfer page; Paystack lives on the
+        // separate payment-options page. Link back there while unpaid.
         $payNowHtml = '';
-        if ($invoice->status !== 'paid' && $invoice->course_id) {
-            $payUrl = route('course.invoice.pay', ['invoiceNumber' => $invoice->invoice_number]);
+        $receiptHtml = '';
+        $viewer = \Illuminate\Support\Facades\Auth::user();
+        $isOwner = $invoice->isAccessibleBy($viewer);
+
+        if ($invoice->status !== 'paid' && ($invoice->course_id || $invoice->live_training_id) && $isOwner) {
+            $optionsUrl = route('course.invoice.payment-options', ['invoiceNumber' => $invoice->invoice_number]);
             $payNowHtml = <<<HTML
-                    <a href="{$payUrl}" class="btn btn-secondary header-pay-btn">
-                        <span>💳</span> Pay Now with Paystack
+                    <a href="{$optionsUrl}" class="btn btn-secondary header-pay-btn">
+                        <span>↩</span> Change payment method
                     </a>
 HTML;
+        }
+
+        if ($isOwner) {
+            $flash = '';
+            foreach (['success' => '#198754', 'error' => '#dc3545'] as $key => $color) {
+                if (session($key)) {
+                    $flash .= '<p style="color:' . $color . ';font-weight:600;">' . e(session($key)) . '</p>';
+                }
+            }
+            if ($errors = session('errors')) {
+                foreach ($errors->all() as $message) {
+                    $flash .= '<p style="color:#dc3545;font-weight:600;">' . e($message) . '</p>';
+                }
+            }
+
+            $existing = '';
+            if ($invoice->receipt_path) {
+                $viewUrl = route('course.invoice.receipt.show', ['invoiceNumber' => $invoice->invoice_number]);
+                $uploadedAt = $invoice->receipt_uploaded_at?->format('M d, Y g:i A');
+                $existing = '<p>Receipt received' . ($uploadedAt ? " on {$uploadedAt}" : '') . ' (<a href="' . $viewUrl . '" target="_blank">view</a>). Awaiting verification — we will confirm within 48 hours. You can upload a new file to replace it.</p>';
+            }
+
+            if ($invoice->status !== 'paid') {
+                $uploadUrl = route('course.invoice.receipt.upload', ['invoiceNumber' => $invoice->invoice_number]);
+                $csrf = csrf_token();
+                $receiptHtml = <<<HTML
+            <div class="payment-instructions" style="margin-top:20px;">
+                <h4>Upload Payment Receipt</h4>
+                {$flash}
+                {$existing}
+                <p>After making your transfer, upload your receipt (JPG, PNG or PDF, max 5MB) so we can verify your payment.</p>
+                <form method="POST" action="{$uploadUrl}" enctype="multipart/form-data">
+                    <input type="hidden" name="_token" value="{$csrf}">
+                    <input type="file" name="receipt" accept=".jpg,.jpeg,.png,.pdf" required style="margin:8px 0;">
+                    <br>
+                    <button type="submit" class="btn btn-primary" style="cursor:pointer;">Upload Receipt</button>
+                </form>
+            </div>
+HTML;
+            }
         }
 
         // Generate items HTML
@@ -1033,6 +1077,8 @@ HTML;
                 <p>Use the invoice number ({$invoiceNumber}) as payment reference when making bank transfer.</p>
                 <p>Send payment confirmation to: info@albertandwandconsultancy.com</p>
             </div>
+
+            {$receiptHtml}
 
             <!-- <div class="action-buttons">
                 <a href="#" class="btn btn-primary" onclick="window.print(); return false;">

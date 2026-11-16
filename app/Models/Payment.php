@@ -20,11 +20,13 @@ class Payment extends Model
         'provider',
         'provider_reference',
         'refunded_at',
+        'meta',
     ];
 
     protected $casts = [
         'paid_at' => 'datetime',
         'refunded_at' => 'datetime',
+        'meta' => 'array',
     ];
 
     public function user()

@@ -349,8 +349,16 @@ Route::prefix('courses')->group(function () {
     Route::post('/{course}/invoice/register', [CourseInvoiceController::class, 'handleInvoiceRegistration'])
         ->name('course.invoice.register');
 
+    Route::get('/invoice/{invoiceNumber}/payment-options', [\App\Http\Controllers\InvoicePaymentController::class, 'options'])
+        ->name('course.invoice.payment-options');
+
+    Route::post('/invoice/{invoiceNumber}/receipt', [\App\Http\Controllers\InvoicePaymentController::class, 'uploadReceipt'])
+        ->name('course.invoice.receipt.upload');
+
+    Route::get('/invoice/{invoiceNumber}/receipt', [\App\Http\Controllers\InvoicePaymentController::class, 'showReceipt'])
+        ->name('course.invoice.receipt.show');
+
     Route::get('/invoice/{invoiceNumber}/pay', [PaymentController::class, 'initializeInvoicePayment'])
-        ->middleware('auth')
         ->name('course.invoice.pay');
 });
 

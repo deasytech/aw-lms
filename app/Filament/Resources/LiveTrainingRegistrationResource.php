@@ -42,8 +42,11 @@ class LiveTrainingRegistrationResource extends Resource
                             ->relationship('user', 'name')
                             ->searchable()
                             ->preload()
-                            ->required()
-                            ->helperText('Select the participant'),
+                            ->helperText('Optional: link a website account. Guests have none.'),
+                        Forms\Components\TextInput::make('name')->required()->maxLength(255),
+                        Forms\Components\TextInput::make('email')->email()->required()->maxLength(255),
+                        Forms\Components\TextInput::make('phone')->tel()->maxLength(30),
+                        Forms\Components\TextInput::make('company')->maxLength(255),
                         Forms\Components\Select::make('payment_id')
                             ->relationship('payment', 'reference')
                             ->searchable()
@@ -81,11 +84,18 @@ class LiveTrainingRegistrationResource extends Resource
                     ->sortable()
                     ->weight('medium')
                     ->description(fn($record) => $record->liveTraining->start_time->format('M d, Y H:i')),
-                Tables\Columns\TextColumn::make('user.name')
+                Tables\Columns\TextColumn::make('name')
                     ->label('Participant')
-                    ->searchable()
+                    ->searchable(['name', 'email'])
                     ->sortable()
-                    ->description(fn($record) => $record->user->email),
+                    ->formatStateUsing(fn($record) => $record->participant_name)
+                    ->description(fn($record) => $record->participant_email),
+                Tables\Columns\TextColumn::make('phone')
+                    ->searchable()
+                    ->toggleable(),
+                Tables\Columns\TextColumn::make('company')
+                    ->searchable()
+                    ->toggleable(),
                 Tables\Columns\TextColumn::make('liveTraining.price')
                     ->label('Price')
                     ->money('NGN')

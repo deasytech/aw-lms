@@ -12,14 +12,15 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+// Payment callback route (publicly accessible: guests paying for live training
+// are redirected here by Paystack without a website account).
+Route::get('/payment/callback', [PaymentController::class, 'handlePaymentCallback'])
+  ->name('payment.callback');
+
 Route::middleware(['auth'])->group(function () {
   // Course payment routes
   Route::get('/courses/{course}/pay', [PaymentController::class, 'initializeCoursePayment'])
     ->name('course.payment.initialize');
-
-  // Payment callback route (publicly accessible for Paystack callbacks)
-  Route::get('/payment/callback', [PaymentController::class, 'handlePaymentCallback'])
-    ->name('payment.callback');
 
   // User payment history
   Route::get('/payments/history', [PaymentController::class, 'paymentHistory'])

@@ -17,6 +17,55 @@ class InvoiceService
     /**
      * Create an invoice for a payment
      */
+    /**
+     * Create (or reuse an unpaid) invoice for a paid live training so the
+     * participant can choose Paystack or bank transfer. Works for guests.
+     *
+     * @param array{name: string, email: string, phone?: ?string, company?: ?string} $details
+     */
+    public static function createForLiveTraining(\App\Models\LiveTraining $training, array $details, ?\App\Models\User $user = null): Invoice
+    {
+        $invoice = Invoice::where('live_training_id', $training->id)
+            ->whereRaw('LOWER(customer_email) = ?', [mb_strtolower($details['email'])])
+            ->whereIn('status', ['draft', 'sent'])
+            ->first();
+
+        if (!$invoice) {
+            $price = (float) $training->price;
+
+            $invoice = Invoice::create([
+                'user_id' => $user?->id,
+                'live_training_id' => $training->id,
+                'customer_name' => $details['name'],
+                'customer_email' => $details['email'],
+                'customer_phone' => $details['phone'] ?? '',
+                'customer_company' => $details['company'] ?? '',
+                'invoice_date' => now(),
+                'due_date' => now()->addDays(7),
+                'status' => 'draft',
+                'payment_method' => 'bank_transfer',
+                'currency' => 'NGN',
+                'tax_amount' => 0,
+                'subtotal' => $price,
+                'total_amount' => $price,
+                'notes' => 'Live training registration for ' . $training->title,
+                'terms' => 'Payment due within 7 days. Bank transfer details provided below.',
+            ]);
+
+            InvoiceItem::create([
+                'invoice_id' => $invoice->id,
+                'description' => \Illuminate\Support\Str::limit($training->title . ' - Live Training', 250, ''),
+                'quantity' => 1,
+                'unit_price' => $price,
+                'total_price' => $price,
+            ]);
+        }
+
+        $invoice->grantSessionAccess();
+
+        return $invoice;
+    }
+
     public static function create(Payment $payment): Invoice
     {
         $user = $payment->user;
@@ -27,9 +76,10 @@ class InvoiceService
             'user_id' => $payment->user_id,
             'course_id' => $payment->payable_type === Course::class ? $payment->payable_id : null,
             'invoice_number' => Invoice::generateInvoiceNumber(),
-            'customer_name' => $user->name,
-            'customer_email' => $user->email,
-            'customer_phone' => $user->phone ?? '',
+            'customer_name' => $user?->name ?? ($payment->meta['name'] ?? 'Guest'),
+            'customer_email' => $user?->email ?? ($payment->meta['email'] ?? ''),
+            'customer_phone' => $user?->phone ?? ($payment->meta['phone'] ?? ''),
+            'customer_company' => $user?->company ?? ($payment->meta['company'] ?? ''),
             'invoice_date' => now(),
             'status' => 'paid',
             'payment_method' => 'card',

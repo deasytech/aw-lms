@@ -10,6 +10,7 @@ use App\Models\LiveTraining;
 use App\Models\LiveTrainingRegistration;
 use App\Models\Payment;
 use App\Models\User;
+use App\Services\LiveTrainingRegistrationService;
 use App\Services\PaystackService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -96,12 +97,7 @@ class PaymentController extends Controller
    */
   public function initializeInvoicePayment(Request $request, string $invoiceNumber)
   {
-    /** @var \App\Models\User $user */
     $user = Auth::user();
-
-    if (!$user) {
-      return redirect()->route('login')->with('error', 'Please login to continue with payment.');
-    }
 
     $invoice = Invoice::where('invoice_number', $invoiceNumber)->first();
 
@@ -109,32 +105,47 @@ class PaymentController extends Controller
       abort(404);
     }
 
-    if ($invoice->user_id !== $user->id) {
-      abort(403);
-    }
+    // Owner (logged in) or, for live training, the guest session that made it.
+    abort_unless($invoice->isAccessibleBy($user), 403);
 
     if ($invoice->status === 'paid') {
       return redirect()->route('course.invoice.show', ['invoiceNumber' => $invoice->invoice_number])
         ->with('success', 'This invoice has already been paid.');
     }
 
+    $training = $invoice->live_training_id ? LiveTraining::find($invoice->live_training_id) : null;
     $course = $invoice->course_id ? Course::find($invoice->course_id) : null;
+    $payable = $training ?? $course;
 
-    if (!$course) {
+    if (!$payable) {
       return redirect()->route('course.invoice.show', ['invoiceNumber' => $invoice->invoice_number])
-        ->with('error', 'Unable to start payment for this invoice: no associated course was found.');
+        ->with('error', 'Unable to start payment for this invoice: no associated course or live training was found.');
+    }
+
+    $metadata = [
+      'invoice_id' => $invoice->id,
+      'invoice_number' => $invoice->invoice_number,
+    ];
+
+    if ($training) {
+      $metadata['live_training_id'] = $training->id;
+      $metadata['live_training_title'] = $training->title;
+      $metadata['guest'] = [
+        'name' => $invoice->customer_name,
+        'email' => $invoice->customer_email,
+        'phone' => $invoice->customer_phone,
+        'company' => $invoice->customer_company,
+      ];
+    } else {
+      $metadata['course_id'] = $course->id;
+      $metadata['course_title'] = $course->title;
     }
 
     $paymentResult = $this->paystackService->initializePayment(
       $user,
-      $course,
+      $payable,
       (float) $invoice->total_amount,
-      [
-        'invoice_id' => $invoice->id,
-        'invoice_number' => $invoice->invoice_number,
-        'course_id' => $course->id,
-        'course_title' => $course->title,
-      ],
+      $metadata,
       $invoice->id
     );
 
@@ -144,12 +155,12 @@ class PaymentController extends Controller
 
     Log::error('Invoice payment initialization failed', [
       'invoice_number' => $invoice->invoice_number,
-      'user_id' => $user->id,
+      'user_id' => $user?->id,
       'error' => $paymentResult['message'] ?? 'Unknown error',
     ]);
 
-    return redirect()->route('course.invoice.show', ['invoiceNumber' => $invoice->invoice_number])
-      ->with('error', 'Payment initialization failed. Please try again.');
+    return redirect()->route('course.invoice.payment-options', ['invoiceNumber' => $invoice->invoice_number])
+      ->with('error', 'Payment initialization failed. Please try again or choose bank transfer.');
   }
 
   /**
@@ -276,21 +287,17 @@ class PaymentController extends Controller
         : redirect()->route('courses.index')->with('error', 'Payment verification failed. Please contact support if you believe this is an error.');
     }
 
-    if ($training && $payment->user_id) {
-      $registration = LiveTrainingRegistration::firstOrCreate(
-        [
-          'live_training_id' => $training->id,
-          'user_id' => $payment->user_id,
-        ],
-        [
-          'payment_id' => $payment->id,
-          'attendance_status' => 'registered',
-        ],
-      );
+    if ($training && ($payment->user_id || !empty($payment->meta['email']))) {
+      $user = $payment->user_id ? User::find($payment->user_id) : null;
+      $details = [
+        'name' => $payment->meta['name'] ?? $user?->name ?? 'Participant',
+        'email' => $payment->meta['email'] ?? $user?->email,
+        'phone' => $payment->meta['phone'] ?? $user?->phone,
+        'company' => $payment->meta['company'] ?? $user?->company,
+      ];
 
-      if (!$registration->payment_id) {
-        $registration->update(['payment_id' => $payment->id]);
-      }
+      $registration = LiveTrainingRegistrationService::register($training, $details, $user, $payment);
+      LiveTrainingRegistrationService::rememberInSession($registration);
 
       Log::info('Live training registration ensured after successful payment', [
         'reference' => $reference,

@@ -77,7 +77,7 @@
                                         </a>
                                     @else
                                         <div class="alert alert-secondary mb-0">
-                                            You're registered. The join link unlocks 15 minutes before the session starts.
+                                            You're registered. The join link unlocks 15 minutes before the session starts, and we'll email you reminders 24 hours and 1 hour before it begins.
                                         </div>
                                     @endif
                                 @elseif ($this->isFullyBooked)
@@ -85,12 +85,38 @@
                                         This live training is fully booked.
                                     </div>
                                 @else
-                                    <button wire:click="register" wire:loading.attr="disabled" class="theme-btn style1 border-0">
-                                        <span wire:loading.remove wire:target="register">
-                                            {{ $training->price > 0 ? 'Register & Pay' : 'Register for Free' }}
-                                        </span>
-                                        <span wire:loading wire:target="register">Processing...</span>
-                                    </button>
+                                    <h5 class="mb-1">Register for this live training</h5>
+                                    <p class="text-muted small mb-3">No website account needed — just tell us who's attending.</p>
+                                    <form wire:submit="register" novalidate>
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="lt-name">Full Name <span class="text-danger">*</span></label>
+                                                <input id="lt-name" type="text" wire:model="name" class="form-control @error('name') is-invalid @enderror" autocomplete="name">
+                                                @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="lt-phone">Phone Number <span class="text-danger">*</span></label>
+                                                <input id="lt-phone" type="tel" wire:model="phone" class="form-control @error('phone') is-invalid @enderror" autocomplete="tel">
+                                                @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="lt-email">Email Address <span class="text-danger">*</span></label>
+                                                <input id="lt-email" type="email" wire:model="email" class="form-control @error('email') is-invalid @enderror" autocomplete="email">
+                                                @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="lt-company">Company Name <span class="text-muted small">(optional)</span></label>
+                                                <input id="lt-company" type="text" wire:model="company" class="form-control @error('company') is-invalid @enderror" autocomplete="organization">
+                                                @error('company')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                            </div>
+                                        </div>
+                                        <button type="submit" wire:loading.attr="disabled" class="theme-btn style1 border-0 mt-3">
+                                            <span wire:loading.remove wire:target="register">
+                                                {{ $training->price > 0 ? 'Register & Pay' : 'Register for Free' }}
+                                            </span>
+                                            <span wire:loading wire:target="register">Processing...</span>
+                                        </button>
+                                    </form>
                                 @endif
                             </div>
                         </div>

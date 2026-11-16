@@ -210,8 +210,8 @@
 
             <div class="important-note">
                 <strong>Important:</strong> Please use your invoice number ({{ $invoiceNumber }}) as the payment
-                reference when making the bank transfer. After payment, please send payment confirmation to
-                info@albertandwandconsultancy.com
+                reference when making the bank transfer. After payment, please upload your payment receipt from your
+                dashboard (My Invoices) or the invoice page, or send it to info@albertandwandconsultancy.com
             </div>
 
             <p style="text-align: center; margin: 20px 0;">

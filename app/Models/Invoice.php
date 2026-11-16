@@ -12,6 +12,7 @@ class Invoice extends Model
     protected $fillable = [
         'user_id',
         'course_id',
+        'live_training_id',
         'payment_id',
         'invoice_number',
         'customer_name',
@@ -35,6 +36,9 @@ class Invoice extends Model
         'bank_payment_confirmed_at',
         'confirmed_by',
         'pdf_path',
+        'receipt_path',
+        'receipt_original_name',
+        'receipt_uploaded_at',
     ];
 
     protected $casts = [
@@ -43,6 +47,7 @@ class Invoice extends Model
         'sent_at' => 'datetime',
         'paid_at' => 'datetime',
         'bank_payment_confirmed_at' => 'datetime',
+        'receipt_uploaded_at' => 'datetime',
         'subtotal' => 'decimal:2',
         'tax_amount' => 'decimal:2',
         'discount_amount' => 'decimal:2',
@@ -67,6 +72,31 @@ class Invoice extends Model
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
+    }
+
+    public function liveTraining(): BelongsTo
+    {
+        return $this->belongsTo(LiveTraining::class);
+    }
+
+    /**
+     * Guests (no website account) pay for live training invoices, so access is
+     * also granted to the browser session that created the invoice.
+     */
+    public function grantSessionAccess(): void
+    {
+        $numbers = session('guest_invoices', []);
+        $numbers[] = $this->invoice_number;
+        session(['guest_invoices' => array_values(array_unique($numbers))]);
+    }
+
+    public function isAccessibleBy(?User $user): bool
+    {
+        if ($user && $this->user_id && $this->user_id === $user->id) {
+            return true;
+        }
+
+        return in_array($this->invoice_number, session('guest_invoices', []), true);
     }
 
     public static function generateInvoiceNumber(): string
@@ -104,6 +134,19 @@ class Invoice extends Model
     public function enrollIfPaid(): void
     {
         if (!$this->wasChanged('status') || $this->status !== 'paid') {
+            return;
+        }
+
+        // Live training: paid invoice (Paystack or confirmed bank transfer)
+        // registers the participant for the session.
+        if ($this->live_training_id && $training = $this->liveTraining) {
+            \App\Services\LiveTrainingRegistrationService::register($training, [
+                'name' => $this->customer_name,
+                'email' => $this->customer_email,
+                'phone' => $this->customer_phone,
+                'company' => $this->customer_company,
+            ], $this->user_id ? User::find($this->user_id) : null, $this->payment_id ? Payment::find($this->payment_id) : null);
+
             return;
         }
 

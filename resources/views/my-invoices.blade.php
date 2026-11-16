@@ -7,6 +7,16 @@
         </div>
     </div>
 
+    @if (session('success'))
+        <div class="rounded-lg bg-green-100 px-4 py-3 text-sm text-green-800">{{ session('success') }}</div>
+    @endif
+    @if (session('error'))
+        <div class="rounded-lg bg-red-100 px-4 py-3 text-sm text-red-800">{{ session('error') }}</div>
+    @endif
+    @if ($errors->any())
+        <div class="rounded-lg bg-red-100 px-4 py-3 text-sm text-red-800">{{ $errors->first() }}</div>
+    @endif
+
     <!-- Invoices Table -->
     <div class="rounded-xl border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-800">
         <div class="p-4">
@@ -21,6 +31,7 @@
                                 <th class="px-4 py-3 font-medium text-neutral-500">Amount</th>
                                 <th class="px-4 py-3 font-medium text-neutral-500">Status</th>
                                 <th class="px-4 py-3 font-medium text-neutral-500">Due Date</th>
+                                <th class="px-4 py-3 font-medium text-neutral-500">Receipt</th>
                                 <th class="px-4 py-3 font-medium text-neutral-500">Actions</th>
                             </tr>
                         </thead>
@@ -60,6 +71,33 @@
                                         @endif
                                     </td>
                                     <td class="px-4 py-3">
+                                        @if ($invoice->receipt_path)
+                                            <a href="{{ route('course.invoice.receipt.show', $invoice->invoice_number) }}"
+                                                target="_blank" class="text-xs font-medium text-blue-600 hover:underline">
+                                                View receipt
+                                            </a>
+                                            <div class="text-xs text-neutral-500">
+                                                {{ $invoice->status === 'paid' ? 'Verified' : 'Pending verification' }}
+                                                &middot; {{ $invoice->receipt_uploaded_at?->format('M d, Y') }}
+                                            </div>
+                                        @endif
+                                        @if ($invoice->status !== 'paid' && $invoice->user_id)
+                                            <form method="POST"
+                                                action="{{ route('course.invoice.receipt.upload', $invoice->invoice_number) }}"
+                                                enctype="multipart/form-data" class="mt-1 flex items-center gap-2">
+                                                @csrf
+                                                <input type="file" name="receipt" accept=".jpg,.jpeg,.png,.pdf" required
+                                                    class="w-44 text-xs">
+                                                <button type="submit"
+                                                    class="rounded-lg border border-neutral-200 px-2 py-1 text-xs font-medium hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-800">
+                                                    {{ $invoice->receipt_path ? 'Replace' : 'Upload' }}
+                                                </button>
+                                            </form>
+                                        @elseif (!$invoice->receipt_path)
+                                            <span class="text-xs text-neutral-400">—</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-4 py-3">
                                         <div class="flex gap-2">
                                             <a href="{{ route('course.invoice.show', $invoice->invoice_number) }}"
                                                 target="_blank"
@@ -67,7 +105,7 @@
                                                 View
                                             </a>
                                             @if ($invoice->status !== 'paid' && $invoice->course_id)
-                                                <a href="{{ route('course.invoice.pay', ['invoiceNumber' => $invoice->invoice_number]) }}"
+                                                <a href="{{ route('course.invoice.payment-options', ['invoiceNumber' => $invoice->invoice_number]) }}"
                                                     class="rounded-lg bg-[#ffbb10] px-3 py-1.5 text-xs font-medium text-[#525155] hover:bg-[#ffbb10]/90">
                                                     Pay Now
                                                 </a>

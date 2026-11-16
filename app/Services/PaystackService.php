@@ -28,9 +28,15 @@ class PaystackService
   /**
    * Initialize a payment with Paystack
    */
-  public function initializePayment(User $user, Model $payable, float $amount, array $metadata = [], ?int $invoiceId = null): array
+  public function initializePayment(?User $user, Model $payable, float $amount, array $metadata = [], ?int $invoiceId = null): array
   {
     $reference = (string) Str::uuid();
+
+    // Guest checkout (e.g. live training without an account): contact
+    // details travel in $metadata['guest'] and are stored on the payment.
+    $guest = $metadata['guest'] ?? null;
+    unset($metadata['guest']);
+    $email = $user?->email ?? ($guest['email'] ?? null);
 
     // Determine currency from payable if it has a currency property
     $currency = 'NGN';
@@ -41,10 +47,11 @@ class PaystackService
 
     // Create payment record
     $payment = Payment::create([
-      'user_id' => $user->id,
+      'user_id' => $user?->id,
       'payable_type' => get_class($payable),
       'payable_id' => $payable->id,
       'invoice_id' => $invoiceId,
+      'meta' => $guest,
       'amount' => $amount,
       'currency' => $currency,
       'reference' => $reference,
@@ -61,13 +68,13 @@ class PaystackService
         ->timeout(30)
         ->retry(3, 200, fn ($exception) => $exception instanceof \Illuminate\Http\Client\ConnectionException, throw: false)
         ->post("{$this->baseUrl}/transaction/initialize", [
-          'email' => $user->email,
+          'email' => $email,
           'amount' => $amount * 100, // Paystack expects amount in kobo/cents
           'reference' => $reference,
           'callback_url' => route('payment.callback', ['reference' => $reference]),
           'currency' => $currency,
           'metadata' => array_merge($metadata, [
-            'user_id' => $user->id,
+            'user_id' => $user?->id,
             'payable_type' => get_class($payable),
             'payable_id' => $payable->id,
           ]),
