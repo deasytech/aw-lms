@@ -72,7 +72,7 @@
                                 info@albertandwandconsultancy.com
                             </a>
                         </li>
-                        <li class="footer1-widget__nav-link"><a href="tel:2347035571646">
+                        <li class="footer1-widget__nav-link"><a href="tel:+2348068419080">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                     viewBox="0 0 20 20" fill="none">
                                     <g opacity="0.8" clip-path="url(#clip0_20597_276)">
@@ -89,7 +89,7 @@
                                         </clipPath>
                                     </defs>
                                 </svg>
-                                +234 703 557 1646
+                                +234 806 841 9080
                             </a>
                         </li>
                         <li class="footer1-widget__nav-link"><a href="#!">

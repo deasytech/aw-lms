@@ -81,7 +81,7 @@
         ],
         "contactPoint": {
             "@@type": "ContactPoint",
-            "telephone": "+1-555-123-4567",
+            "telephone": "+2348068419080",
             "contactType": "customer service",
             "email": "support@awacademy.com"
         }

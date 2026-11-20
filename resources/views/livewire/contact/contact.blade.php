@@ -46,8 +46,7 @@
                                 </div>
                                 <div class="contact1-info-content">
                                     <p class="contact1-info-content__title">Call Us</p>
-                                    <a class="contact1-info-content__link js-tel-link" href="tel:+2347035571646"> +234 703 557
-                                        1646</a>
+                                    <a class="contact1-info-content__link js-tel-link" href="tel:+2348068419080"> +234 806 841 9080</a>
                                 </div>
                             </div>
                             <div class="contact1-info">

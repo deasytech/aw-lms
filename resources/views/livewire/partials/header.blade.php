@@ -159,7 +159,7 @@
                                 </li>
                                 <li>
                                     <i class="fa-solid fa-phone-volume"></i>
-                                    <a class="js-tel-link" href="tel:+2347035571646">+234 703 557 1646</a>
+                                    <a class="js-tel-link" href="tel:+2348068419080">+234 806 841 9080</a>
                                 </li>
                             </ul>
                         </div>

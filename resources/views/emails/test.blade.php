@@ -80,7 +80,7 @@
     <div class="footer">
         <p><strong>Albert and Wand Consultancy</strong></p>
         <p>6th floor NumberOne,<br>1, Akin Adesola Street,<br>Victoria Island Lagos.</p>
-        <p>Email: info@albertandwandconsultancy.com | Phone: +234 70 3557 1646</p>
+        <p>Email: info@albertandwandconsultancy.com | Phone: +234 806 841 9080</p>
         <p><em>This email was sent using Resend API</em></p>
     </div>
 </body>

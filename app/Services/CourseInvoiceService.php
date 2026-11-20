@@ -1097,7 +1097,7 @@ HTML;
         <div class="footer">
             <p><strong>Albert and Wand Consultancy</strong></p>
             <p>ADDRESS: 6th floor NumberOne,<br>1, Akin Adesola Street,<br>Victoria Island Lagos.</p>
-            <p>PHONE: +234 70 3557 1646 | E-MAIL: info@albertandwandconsultancy.com</p>
+            <p>PHONE: +234 806 841 9080 | E-MAIL: info@albertandwandconsultancy.com</p>
             <p>WEBSITE: www.albertandwandconsultancy.com</p>
             <p style="margin-top: 15px; font-size: 0.8rem; opacity: 0.8;">Thank you for choosing Albert and Wand Consultancy!</p>
             <p style="font-size: 0.8rem; opacity: 0.8;">This invoice was generated on {$date}</p>
